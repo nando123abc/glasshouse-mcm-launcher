@@ -1,0 +1,144 @@
+/* Holiday theme (December): garland, snow, wreath, retro tree, countdown.
+   From the reference's css/holiday.css, in design px at 1rem = 10px.
+   Active when <html> has theme-holiday (launcher.js: Settings → Holiday theme,
+   Auto = 1–26 December). The markup is generated once by buildHoliday() in
+   launcher.js, the first time the theme turns on.
+   Motion is transform/opacity only (snow smooth, the rest stepped every
+   0.5 s like the other background motion), and pauses with everything else (html.is-hidden). */
+
+/* ---------- Make room for the garland: content moves down 6rem, the hero and
+   Recommended cards get a little shorter ---------- */
+html.theme-holiday {
+  --pad-top: 11.2rem;
+  --stack-gap: 2.4rem;
+  --hero-h: 33rem;
+  --card-h: 13.2rem;
+  --fs-hero-title: 6.4rem;
+}
+
+html.theme-holiday.density-compact {
+  --card-h: 11.6rem;
+  --stack-gap: 2rem;
+}
+
+html.theme-holiday.layout-simple .simple-view {
+  margin-top: 1rem;
+}
+
+/* ---------- Wreath replaces the starburst logo; countdown replaces the counts chip ---------- */
+html.theme-holiday .logo,
+html.theme-holiday .chip-counts {
+  display: none;
+}
+
+.wreath { position: relative; flex: none; width: 5.2rem; height: 5.2rem; }
+.wreath i { position: absolute; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--accent-3); }
+.wreath i:nth-child(2n) { background: var(--pine-deep); }
+.wreath u { position: absolute; width: .6rem; height: .6rem; border-radius: 50%; background: var(--accent-2); text-decoration: none; }
+.wreath .bow-l,
+.wreath .bow-r { position: absolute; top: 3.8rem; width: 1.2rem; height: 1rem; background: var(--accent-2); }
+.wreath .bow-l { left: 1.3rem; border-radius: .6rem .2rem .2rem .6rem; -webkit-transform: rotate(-20deg); transform: rotate(-20deg); }
+.wreath .bow-r { left: 2.7rem; border-radius: .2rem .6rem .6rem .2rem; -webkit-transform: rotate(20deg); transform: rotate(20deg); }
+.wreath .knot { position: absolute; left: 2.3rem; top: 3.9rem; width: .6rem; height: .8rem; border-radius: .2rem; background: var(--accent-deep); }
+
+.chip.chip-countdown {
+  border-color: var(--accent-2);
+  background: var(--accent-2);
+  color: var(--on-accent-2);
+  font-weight: 600;
+}
+
+.chip-countdown svg {
+  stroke: currentColor;
+}
+
+/* ---------- Layer behind the UI: same box as #ambient (the 1920×1080 canvas) ---------- */
+#holiday {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  margin: calc(var(--canvas-h) / -2) 0 0 calc(var(--canvas-w) / -2);
+  pointer-events: none;
+}
+
+/* ---------- Garland ---------- */
+.garland { position: absolute; left: 0; top: 0; width: 192rem; height: 16rem; pointer-events: none; }
+.garland > div { position: absolute; }
+.swag { top: -4.6rem; width: 32rem; height: 9.2rem; box-sizing: border-box; border: 1.6rem solid var(--accent-3); border-top: none; border-radius: 0 0 16rem 16rem / 0 0 9.2rem 9.2rem; }
+.tinsel { top: -4rem; width: 30rem; height: 7.8rem; box-sizing: border-box; border: .3rem dotted var(--accent); border-top: none; border-radius: 0 0 15rem 15rem / 0 0 7.8rem 7.8rem; }
+.knot-pine { top: .6rem; width: 4.4rem; height: 3rem; border-radius: 50%; background: var(--pine-deep); }
+.bauble { top: 3rem; width: 3.4rem; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+.bauble .string { position: absolute; left: 1.6rem; top: 0; width: .2rem; background: var(--accent); }
+.bauble .cap { position: absolute; left: 1.1rem; width: 1.2rem; height: .8rem; border-radius: .3rem; background: var(--accent); }
+.bauble .ball { position: absolute; left: 0; width: 3.4rem; height: 3.4rem; border-radius: 50%; overflow: hidden; }
+.bauble .ball::after { content: ''; position: absolute; left: 0; top: 1.3rem; width: 3.4rem; height: .7rem; background: var(--snow); opacity: .85; }
+
+/* ---------- Snow ---------- */
+.snow,
+.art-snow { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+.snow { width: 192rem; height: 108rem; }
+.art .art-snow { width: 64rem; height: 36rem; }
+.flake { position: absolute; top: -4rem; border-radius: 50%; background: var(--snow); }
+
+/* ---------- Retro tree (hero artwork and Simple view) ---------- */
+.art .art-tree { position: absolute; left: 0; top: 0; width: 64rem; height: 36rem; }
+.simple-sky .big-tree { position: absolute; left: 0; top: 2rem; width: 64rem; height: 60rem; }
+.tree-part { position: absolute; }
+.tree-disc { border-radius: 50%; background: var(--accent); opacity: .9; }
+.tree-tier { width: 0; height: 0; border-left-style: solid; border-right-style: solid; border-bottom-style: solid; border-left-color: transparent; border-right-color: transparent; }
+.tree-trunk { background: var(--trunk); }
+.tree-orn { border-radius: 50%; }
+.tree-gift { overflow: hidden; border-radius: .6rem; }
+.tree-gift b { position: absolute; }
+.tree-star b { position: absolute; top: 0; width: .4rem; height: 100%; border-radius: .2rem; background: var(--accent); }
+.tree-star i { position: absolute; border-radius: 50%; background: var(--accent); }
+.tree-ground { height: 1rem; border-radius: .5rem; background: var(--line); }
+
+/* ---------- Motion: snow falls smoothly (stepped snow looked like lag on the
+   TV); sway, twinkle and star step about every 0.5 s ---------- */
+@-webkit-keyframes mcm-snow     { 0% { -webkit-transform: translate(0, -4rem); } 100% { -webkit-transform: translate(4rem, 114rem); } }
+@keyframes         mcm-snow     { 0% { transform: translate(0, -4rem); }         100% { transform: translate(4rem, 114rem); } }
+@-webkit-keyframes mcm-snow-art { 0% { -webkit-transform: translate(0, -4rem); } 100% { -webkit-transform: translate(2.4rem, 42rem); } }
+@keyframes         mcm-snow-art { 0% { transform: translate(0, -4rem); }         100% { transform: translate(2.4rem, 42rem); } }
+@-webkit-keyframes mcm-sway     { 0%, 100% { -webkit-transform: rotate(-4deg); } 50% { -webkit-transform: rotate(4deg); } }
+@keyframes         mcm-sway     { 0%, 100% { transform: rotate(-4deg); }         50% { transform: rotate(4deg); } }
+@-webkit-keyframes mcm-twinkle  { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes         mcm-twinkle  { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Each flake's duration and delay are set inline by launcher.js */
+.snow .flake     { -webkit-animation: mcm-snow 30s linear infinite;     animation: mcm-snow 30s linear infinite; }
+.art-snow .flake { -webkit-animation: mcm-snow-art 14s linear infinite; animation: mcm-snow-art 14s linear infinite; }
+.bauble          { -webkit-animation: mcm-sway 7s steps(14) infinite;      animation: mcm-sway 7s steps(14) infinite; }
+.tree-orn.tw     { -webkit-animation: mcm-twinkle 3.5s steps(7) infinite;  animation: mcm-twinkle 3.5s steps(7) infinite; }
+.tree-star       { -webkit-animation: mcm-spin 120s steps(240) infinite;   animation: mcm-spin 120s steps(240) infinite; }
+
+/* Settings → Background motion off: no snowfall; garland, ornaments and star
+   stand still. The pixel shift keeps running. */
+html.no-motion .snow,
+html.no-motion .art-snow {
+  display: none;
+}
+
+html.no-motion .bauble,
+html.no-motion .tree-orn.tw,
+html.no-motion .tree-star {
+  -webkit-animation: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake,
+  .bauble,
+  .tree-orn.tw,
+  .tree-star {
+    -webkit-animation: none;
+    animation: none;
+  }
+}
+
+/* Settings → Holiday theme row: the holiday palette's own colours */
+.sw-holiday i:nth-child(1) { background: var(--sw-holiday-1); }
+.sw-holiday i:nth-child(2) { background: var(--sw-holiday-2); }
+.sw-holiday i:nth-child(3) { background: var(--sw-holiday-3); }

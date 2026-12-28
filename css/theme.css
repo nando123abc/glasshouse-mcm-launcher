@@ -1,0 +1,214 @@
+/* Glasshouse Home — Mid-Century palettes for three parts of the day.
+   js/home.js puts one of these on <html>:
+     theme-morning   05:00–12:00  peach, coral, seafoam, lilac on aubergine
+     theme-afternoon 12:00–19:00  mustard, burnt orange, teal, olive on espresso (the original)
+     theme-night     19:00–05:00  powder blue, cobalt, sea blue, periwinkle on blue-black
+   Requires CSS custom properties: webOS 5+ (Chromium 68+). See README for webOS 3–4. */
+
+html,
+html.theme-afternoon {
+  /* Surfaces */
+  --bg:            #16120E;
+  --surface:       #221A13;
+  --line:          #3A2D22;
+  --line-strong:   #5A4634;
+  --panel:         #3A2A1E;
+
+  /* Text */
+  --text:          #F2E6CE;
+  --text-muted:    #C9B794;
+  --on-accent:     #16120E;
+
+  /* Accents */
+  --accent:        #E3A72F;   /* mustard */
+  --accent-2:      #D9622B;   /* burnt orange */
+  --accent-3:      #2F8C86;   /* teal */
+  --accent-4:      #8C9440;   /* olive */
+  --accent-deep:   #A9461C;
+  --paper:         #E9DCC0;
+  --on-accent-2:   #16120E;
+  --on-accent-3:   #16120E;
+  --on-accent-4:   #16120E;
+
+  /* Status */
+  --warn-bg:       #3A1D10;
+  --warn-line:     #D9622B;
+
+  /* Hero artwork */
+  --art-ground:    #E9DCC0;
+  --art-sun:       #E3A72F;
+  --art-sun-2:     #D9622B;
+  --art-hill-1:    #2F8C86;
+  --art-hill-2:    #8C9440;
+  --art-star:      #16120E;
+
+  /* Ambient background shapes (kept low-contrast on purpose) */
+  --amb-blob-1:    #221A13;
+  --amb-blob-2:    #1C2422;
+  --amb-arch:      #271E16;
+  --amb-ring:      #241C15;
+  --amb-star:      #33281E;
+  --amb-star-2:    #3A2D22;
+  --amb-dot:       #3A2D22;
+}
+
+html.theme-morning {
+  --bg:            #15111A;
+  --surface:       #211A28;
+  --line:          #34293F;
+  --line-strong:   #4E3F5C;
+  --panel:         #2C2238;
+
+  --text:          #F4E8E1;
+  --text-muted:    #C4B2BE;
+  --on-accent:     #15111A;
+
+  --accent:        #F2A57E;   /* peach */
+  --accent-2:      #D9705E;   /* coral */
+  --accent-3:      #5FA89A;   /* seafoam */
+  --accent-4:      #B48FC2;   /* lilac */
+  --accent-deep:   #A9473D;
+  --paper:         #F1DDCF;
+  --on-accent-2:   #15111A;
+  --on-accent-3:   #15111A;
+  --on-accent-4:   #15111A;
+
+  --warn-bg:       #3A1A1E;
+  --warn-line:     #D9705E;
+
+  --art-ground:    #F1DDCF;
+  --art-sun:       #F2A57E;
+  --art-sun-2:     #D9705E;
+  --art-hill-1:    #5FA89A;
+  --art-hill-2:    #B48FC2;
+  --art-star:      #15111A;
+  --art-dawn:      #E8C3AE;   /* faint streaks in the morning sky */
+
+  --amb-blob-1:    #211A28;
+  --amb-blob-2:    #1B1A24;
+  --amb-arch:      #261E2E;
+  --amb-ring:      #241C2B;
+  --amb-star:      #35293F;
+  --amb-star-2:    #34293F;
+  --amb-dot:       #34293F;
+}
+
+html.theme-night {
+  --bg:            #0B0F1A;
+  --surface:       #141B2C;
+  --line:          #26314A;
+  --line-strong:   #3A4A6B;
+  --panel:         #1E2A46;
+
+  --text:          #E6EAF2;
+  --text-muted:    #A3AFC6;
+  --on-accent:     #0B0F1A;
+
+  --accent:        #8DB6E3;   /* powder blue */
+  --accent-2:      #345FA8;   /* cobalt */
+  --accent-3:      #276A8A;   /* sea blue */
+  --accent-4:      #7884C4;   /* periwinkle */
+  --accent-deep:   #1E3F7A;
+  --paper:         #D3DCEB;
+  --on-accent-2:   #E6EAF2;   /* cobalt and sea blue are dark: light text */
+  --on-accent-3:   #E6EAF2;
+  --on-accent-4:   #0B0F1A;
+
+  --warn-bg:       #2A2010;   /* warning stays warm so it still stands out */
+  --warn-line:     #E0A24A;
+
+  --art-ground:    #1E2A46;
+  --art-moon:      #E6EAF2;
+  --art-hill-1:    #276A8A;
+  --art-hill-2:    #345FA8;
+  --art-star:      #E6EAF2;
+  --art-twinkle:   #8DB6E3;
+
+  --amb-blob-1:    #141B2C;
+  --amb-blob-2:    #10202A;
+  --amb-arch:      #18213A;
+  --amb-ring:      #151D31;
+  --amb-star:      #222D47;
+  --amb-star-2:    #26314A;
+  --amb-dot:       #26314A;
+}
+
+/* Holiday (December): pine, cranberry, gold, retro pink. Used instead of the
+   time-of-day palettes while the holiday season is on (see launcher.js). */
+html.theme-holiday {
+  --bg:            #0D1411;
+  --surface:       #15211B;
+  --line:          #24372D;
+  --line-strong:   #3A5446;
+  --panel:         #1F3328;
+
+  --text:          #F4ECDC;
+  --text-muted:    #BFC9B8;
+  --on-accent:     #0D1411;
+
+  --accent:        #E3A72F;   /* gold */
+  --accent-2:      #C8362B;   /* cranberry */
+  --accent-3:      #2E7D5B;   /* pine */
+  --accent-4:      #E58A9B;   /* retro pink */
+  --accent-deep:   #8E2219;
+  --paper:         #EFE5D2;
+  --on-accent-2:   #F4ECDC;   /* cranberry and pine are dark: light text */
+  --on-accent-3:   #F4ECDC;
+  --on-accent-4:   #0D1411;
+
+  --warn-bg:       #3A1416;
+  --warn-line:     #C8362B;
+
+  --art-ground:    #EFE5D2;
+  --art-hill-1:    #FFFFFF;   /* snowy hills */
+  --art-hill-2:    #E3D7BF;
+  --art-star:      #E3A72F;
+
+  /* holiday-only */
+  --pine-deep:     #1F5A41;
+  --aqua:          #7FC8C0;
+  --trunk:         #6B4A2E;
+  --snow:          #F4ECDC;
+
+  --amb-blob-1:    #15211B;
+  --amb-blob-2:    #12201A;
+  --amb-arch:      #1A2A21;
+  --amb-ring:      #17251E;
+  --amb-star:      #2A3D33;
+  --amb-star-2:    #24372D;
+  --amb-dot:       #24372D;
+}
+
+/* Sun shows in morning and afternoon; moon and stars at night. */
+html.theme-night .sun-only,
+html.theme-morning .night-only,
+html.theme-afternoon .night-only { display: none; }
+/* Morning-only details: dawn streaks and the horizon line. */
+html.theme-afternoon .morning-only,
+html.theme-night .morning-only { display: none; }
+/* Holiday swaps the sky for the tree, garland and snow. */
+html.theme-holiday .sun-only,
+html.theme-holiday .night-only,
+html.theme-holiday .morning-only { display: none; }
+/* Christmas-only pieces (garland, snow, wreath, tree, countdown) show only in
+   theme-holiday, so they never show on another occasion (css/occasions.css). */
+html:not(.theme-holiday) .holiday-only { display: none !important; }
+
+/* ---- Launcher additions (not in the reference) ---- */
+
+/* Palette swatches in Settings: each palette's own colours, shown whatever palette is active */
+html {
+  --sw-morning-1:   #F2A57E;
+  --sw-morning-2:   #D9705E;
+  --sw-morning-3:   #5FA89A;
+  --sw-afternoon-1: #E3A72F;
+  --sw-afternoon-2: #D9622B;
+  --sw-afternoon-3: #2F8C86;
+  --sw-night-1:     #8DB6E3;
+  --sw-night-2:     #345FA8;
+  --sw-night-3:     #7884C4;
+  --sw-holiday-1:   #C8362B;
+  --sw-holiday-2:   #2E7D5B;
+  --sw-holiday-3:   #E3A72F;
+}
+

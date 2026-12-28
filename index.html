@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" class="theme-afternoon booting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="dark">
+  <title>MCM TV Launcher</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/holiday.css">
+  <link rel="stylesheet" href="css/occasions.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- Ambient background: slow-floating shapes (OLED burn-in guard). It sits outside the
+         1920×1080 canvas so the shapes carry on past it on screens that aren't 16:9. -->
+    <div id="ambient" aria-hidden="true">
+      <div class="amb-blob-1 float-a"><i></i></div>
+      <div class="amb-blob-2 float-b"><i></i></div>
+      <div class="amb-arch float-c"><i></i></div>
+      <div class="amb-ring float-a delay-30"><i></i></div>
+      <div class="amb-star float-b delay-45"><div class="starburst spin"><b></b><b></b><b></b><b></b></div></div>
+      <div class="amb-star-2 float-c delay-20"><div class="starburst spin"><b></b><b></b><b></b><b></b></div></div>
+      <div class="amb-dot d1 float-a delay-10"></div>
+      <div class="amb-dot d2 float-b delay-60"></div>
+      <div class="amb-dot d3 float-c"></div>
+    </div>
+    <!-- Holiday theme (December): snowfall and garland behind the UI, filled once by launcher.js -->
+    <div id="holiday" class="holiday-only" aria-hidden="true">
+      <div class="snow" id="snow"></div>
+      <div class="garland shift" id="garland"></div>
+    </div>
+    <!-- Occasions (other holidays and birthdays): particles and top decoration behind the UI,
+         filled by launcher.js from occasions/<id>.js (only today's file is loaded) -->
+    <div id="occasion" class="occ-only" aria-hidden="true">
+      <div class="occ-layer" id="occ-particles"></div>
+      <div class="occ-deco shift" id="occ-deco"></div>
+    </div>
+    <div id="launcher">
+      <!-- Simple layout sky: a large sun (morning: low, cut off at a horizon line) or moon, drifting -->
+      <div class="simple-sky" aria-hidden="true">
+        <div class="sky-clip sun-only">
+          <div class="big-dawn b1 morning-only"></div><div class="big-dawn b2 morning-only"></div>
+          <div class="sky-move arc"><div class="big-sun"></div><div class="big-sun-2"></div></div>
+        </div>
+        <div class="horizon morning-only"></div>
+        <div class="big-star sun-only"><div class="starburst"><b></b><b></b><b></b><b></b></div></div>
+        <div class="big-tree holiday-only" id="big-tree"></div>
+        <div class="occ-big occ-only" id="occ-big"></div>
+        <div class="sky-move arc night-only"><div class="big-moon"></div><div class="big-twinkle"><div class="starburst"><b></b><b></b><b></b><b></b></div></div></div>
+      </div>
+      <header id="header" class="shift"></header>
+      <main id="content" class="shift" aria-live="polite"></main>
+      <footer id="footer" class="shift"></footer>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <script src="js/occasions.js"></script>
+  <script src="launcher.js"></script>
+</body>
+</html>

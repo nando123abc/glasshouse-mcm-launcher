@@ -1,0 +1,2472 @@
+/*
+ * MCM TV Launcher — Glasshouse launcher, "Home A" look.
+ *
+ * Every size is expressed in design pixels of the 1920×1080 spec:
+ * 1rem = 10 design px, and the root font size scales so the whole
+ * 192×108rem canvas fits any viewport (1080p, 4K, desktop preview).
+ * Change colours and sizes through the variables below.
+ */
+
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fonts/jost-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fonts/jost-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Colours come from css/theme.css (day and night palettes on <html>).
+     This file only uses those variables. */
+  /* Day/night palette changes fade over this */
+  --theme-fade: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease;
+
+  /* ---- Focus ring: a gap in the background colour, then a band in the text colour ---- */
+  --ring: var(--text);
+  --ring-gap: .6rem;
+  --ring-width: .5rem;
+  --ring-reach: 1.1rem;           /* gap + width; rows reserve this so the ring never clips */
+  --focus-ring: 0 0 0 var(--ring-gap) var(--bg), 0 0 0 var(--ring-reach) var(--ring);
+
+  /* ---- Type ---- */
+  --font: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  /* Text sizes (design px at 1080p, 1rem = 10px). Nothing is smaller than
+     1.8rem = 18px, for legibility from the sofa on a 77" panel. */
+  --fs-body: 2rem;
+  --fs-greeting: 3rem;
+  --fs-clock: 4.4rem;
+  --fs-date: 1.8rem;
+  --fs-chip: 1.9rem;
+  --fs-label: 1.8rem;
+  --fs-hero-title: 7.2rem;
+  --fs-hero-sub: 2.4rem;
+  --fs-button: 2.2rem;
+  --fs-tile: 2.4rem;
+  --fs-tile-focus: 3.4rem;
+  --fs-card-title: 2.2rem;
+  --fs-card-meta: 1.8rem;
+  --fs-pill: 2rem;
+  --fs-screen-title: 5.6rem;
+  --tracking-label: .6rem;
+
+  /* ---- Layout ---- */
+  --canvas-w: 192rem;
+  --canvas-h: 108rem;
+  --pad-top: 5.2rem;
+  --pad-x: 9.6rem;
+  --pad-bottom: 4.8rem;
+  --stack-gap: 3rem;
+  --header-h: 6rem;
+  --label-h: 2.4rem;
+  --label-gap: 1.4rem;
+  --hero-h: 36rem;
+  --hero-gap: 4.8rem;
+  --art-w: 64rem;
+  --progress-w: 42rem;
+  --logo: 4.8rem;
+  --chip-h: 4.8rem;
+  --nav-gap: 2.4rem;               /* more than twice the focus ring's reach, so a ring never overlaps the next item */
+  --pill-h: 5.2rem;
+  --button-h: 6.4rem;
+  --tile-w: 23rem;                 /* 18rem in the reference; wider so longer app names fit */
+  --tile-h: 11rem;
+  --tile-focus-w: 33rem;           /* 26rem in the reference */
+  --tile-focus-h: 14.6rem;
+  --tile-row-h: 16rem;
+  --tile-gap: 2.4rem;
+  --more-w: 15rem;
+  --card-h: 15rem;
+  --card-gap: 2.8rem;
+  --card-cols: 5;
+
+  /* ---- Shape ---- */
+  --r-tile: 2.8rem;
+  --r-tile-focus: 3.6rem 3.6rem 3.6rem 7.2rem;
+  --r-art: 4rem 14rem 4rem 4rem;
+  --r-card: 2.4rem;
+  --r-pill: 99rem;
+  --r-panel: 4rem 4rem 4rem 8rem;
+
+  /* ---- Motion ---- */
+  --dur: .18s;
+  /* Ambient background (reference timings): three float paths, a slow spin for
+     the starbursts, and the whole-UI pixel shift (max 4 design px). */
+  --float-a: 70s;
+  --float-b: 90s;
+  --float-c: 110s;
+  --spin: 180s;
+  --shift: 480s;
+  /* Hero artwork: sun / moon drift along an arc and back. Each value is the
+     whole out-and-back cycle (90 s / 120 s each way, as before). */
+  --arc-day-cycle: 180s;
+  --arc-night-cycle: 240s;
+  --rise-cycle: 240s;    /* morning: the low sun rises and dips instead of arcing */
+  --sky-arc-cycle: 240s; /* Simple layout's big sun / moon */
+  /* All background motion moves in small steps (every 0.5 s; the pixel shift
+     every 30 s) instead of every frame, so the TV redraws about twice a second
+     instead of about 60 times. The paths are the same eased paths as before. */
+  --ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* Settings → Density → Compact */
+.density-compact {
+  --tile-w: 20.5rem;
+  --tile-h: 9.6rem;
+  --tile-focus-w: 29.5rem;
+  --tile-focus-h: 13rem;
+  --tile-row-h: 14.4rem;
+  --tile-gap: 1.8rem;
+  --card-h: 13rem;
+  --card-gap: 2rem;
+  --stack-gap: 2.6rem;
+}
+
+/* ---- Tile tones (stable per app, chosen in launcher.js) ---- */
+.t-1 { --tone-bg: var(--accent-2); --tone-ink: var(--on-accent-2); }
+.t-2 { --tone-bg: var(--accent-3); --tone-ink: var(--on-accent-3); }
+.t-3 { --tone-bg: var(--paper); --tone-ink: var(--on-accent); }
+.t-4 { --tone-bg: var(--panel); --tone-ink: var(--text); }
+.t-5 { --tone-bg: var(--accent-4); --tone-ink: var(--on-accent-4); }
+.t-6 { --tone-bg: var(--accent); --tone-ink: var(--on-accent); }
+
+/* ================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: .5208vw; /* fallback: 10px at 1920 wide */
+  font-size: min(calc(100vw / 192), calc(100vh / 108));
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: var(--fs-body);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* No native button rendering: TV browsers can draw or lay out native buttons differently */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button:focus,
+[data-focusable]:focus {
+  outline: none;
+}
+
+#stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#launcher {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  overflow: hidden;
+  /* Transparent so the background shapes behind it (in #stage) show through */
+  background: transparent;
+}
+
+/* ---- Ambient background, from the reference: slow-floating shapes behind the
+   UI (positions in design px, 1rem = 10px). Transform-only, so it stays on the
+   GPU. Colours are the --amb-* variables in css/theme.css. */
+#ambient {
+  /* Same box as the centred 1920×1080 canvas, so the shapes keep their
+     positions; overflow is visible, so on screens that aren't 16:9 they
+     carry on past the canvas and are cut only by the screen edge (#stage). */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  margin: calc(var(--canvas-h) / -2) 0 0 calc(var(--canvas-w) / -2);
+  overflow: visible;
+  pointer-events: none;
+}
+
+#ambient > div { position: absolute; }
+#ambient i,
+#ambient b,
+#ambient .amb-dot { transition: background-color 1.2s ease, border-color 1.2s ease; }
+
+.amb-blob-1 { left: 132rem; top: -28rem; width: 82rem; height: 60rem; }
+.amb-blob-1 i { display: block; width: 82rem; height: 60rem; background: var(--amb-blob-1);
+  border-radius: 45% 55% 40% 60% / 55% 45% 55% 45%; -webkit-transform: rotate(18deg); transform: rotate(18deg); }
+
+.amb-blob-2 { left: -26rem; top: 72rem; width: 90rem; height: 48rem; }
+.amb-blob-2 i { display: block; width: 90rem; height: 48rem; background: var(--amb-blob-2);
+  border-radius: 62% 38% 55% 45% / 60% 50% 50% 40%; -webkit-transform: rotate(-12deg); transform: rotate(-12deg); }
+
+.amb-arch { left: 118rem; top: 60rem; width: 30rem; height: 15rem; }
+.amb-arch i { display: block; width: 30rem; height: 15rem; box-sizing: border-box;
+  border: 3rem solid var(--amb-arch); border-bottom: none; border-radius: 15rem 15rem 0 0;
+  -webkit-transform: rotate(-20deg); transform: rotate(-20deg); }
+
+.amb-ring { left: 4rem; top: 38rem; width: 19rem; height: 19rem; }
+.amb-ring i { display: block; width: 19rem; height: 19rem; box-sizing: border-box;
+  border-radius: 50%; border: 1.4rem solid var(--amb-ring); }
+
+.amb-star   { left: 86rem;  top: 4rem;  width: 15rem; height: 15rem; }
+.amb-star-2 { left: 170rem; top: 52rem; width: 9rem;  height: 9rem; }
+#ambient .starburst,
+.simple-sky .starburst { position: relative; width: 100%; height: 100%; }
+#ambient .starburst b,
+.simple-sky .starburst b { position: absolute; left: 50%; top: 0; width: .4rem; height: 100%; margin-left: -.2rem; border-radius: .2rem;
+  transition: background-color 1.2s ease; }
+.amb-star b   { background: var(--amb-star); }
+.amb-star-2 b { background: var(--amb-star-2); width: .3rem; }
+#ambient .starburst b:nth-child(2),
+.simple-sky .starburst b:nth-child(2) { -webkit-transform: rotate(45deg);  transform: rotate(45deg); }
+#ambient .starburst b:nth-child(3),
+.simple-sky .starburst b:nth-child(3) { -webkit-transform: rotate(90deg);  transform: rotate(90deg); }
+#ambient .starburst b:nth-child(4),
+.simple-sky .starburst b:nth-child(4) { -webkit-transform: rotate(135deg); transform: rotate(135deg); }
+
+.amb-dot { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--amb-dot); }
+.amb-dot.d1 { left: 60rem;  top: 96rem; width: 1.4rem; height: 1.4rem; }
+.amb-dot.d2 { left: 150rem; top: 30rem; width: 1rem;   height: 1rem; }
+.amb-dot.d3 { left: 33rem;  top: 25rem; }
+
+/* Floats are stepped (see .float-a): eased out and back, sampled every
+   2.5–5 s and stepped every 0.5 s. */
+@-webkit-keyframes mcm-float-a {
+  0% { -webkit-transform: translate(0, 0) rotate(0); }
+  3.5714% { -webkit-transform: translate(0.07rem, -0.04rem) rotate(0.08deg); }
+  7.1429% { -webkit-transform: translate(0.286rem, -0.164rem) rotate(0.327deg); }
+  10.7143% { -webkit-transform: translate(0.659rem, -0.376rem) rotate(0.753deg); }
+  14.2857% { -webkit-transform: translate(1.188rem, -0.679rem) rotate(1.358deg); }
+  17.8571% { -webkit-transform: translate(1.862rem, -1.064rem) rotate(2.127deg); }
+  21.4286% { -webkit-transform: translate(2.649rem, -1.514rem) rotate(3.027deg); }
+  25% { -webkit-transform: translate(3.5rem, -2rem) rotate(4deg); }
+  28.5714% { -webkit-transform: translate(4.351rem, -2.486rem) rotate(4.973deg); }
+  32.1429% { -webkit-transform: translate(5.138rem, -2.936rem) rotate(5.873deg); }
+  35.7143% { -webkit-transform: translate(5.812rem, -3.321rem) rotate(6.642deg); }
+  39.2857% { -webkit-transform: translate(6.341rem, -3.624rem) rotate(7.247deg); }
+  42.8571% { -webkit-transform: translate(6.714rem, -3.836rem) rotate(7.673deg); }
+  46.4286% { -webkit-transform: translate(6.93rem, -3.96rem) rotate(7.92deg); }
+  50% { -webkit-transform: translate(7rem, -4rem) rotate(8deg); }
+  53.5714% { -webkit-transform: translate(6.93rem, -3.96rem) rotate(7.92deg); }
+  57.1429% { -webkit-transform: translate(6.714rem, -3.836rem) rotate(7.673deg); }
+  60.7143% { -webkit-transform: translate(6.341rem, -3.624rem) rotate(7.247deg); }
+  64.2857% { -webkit-transform: translate(5.812rem, -3.321rem) rotate(6.642deg); }
+  67.8571% { -webkit-transform: translate(5.138rem, -2.936rem) rotate(5.873deg); }
+  71.4286% { -webkit-transform: translate(4.351rem, -2.486rem) rotate(4.973deg); }
+  75% { -webkit-transform: translate(3.5rem, -2rem) rotate(4deg); }
+  78.5714% { -webkit-transform: translate(2.649rem, -1.514rem) rotate(3.027deg); }
+  82.1429% { -webkit-transform: translate(1.862rem, -1.064rem) rotate(2.127deg); }
+  85.7143% { -webkit-transform: translate(1.188rem, -0.679rem) rotate(1.358deg); }
+  89.2857% { -webkit-transform: translate(0.659rem, -0.376rem) rotate(0.753deg); }
+  92.8571% { -webkit-transform: translate(0.286rem, -0.164rem) rotate(0.327deg); }
+  96.4286% { -webkit-transform: translate(0.07rem, -0.04rem) rotate(0.08deg); }
+  100% { -webkit-transform: translate(0, 0) rotate(0); }
+}
+
+@keyframes mcm-float-a {
+  0% { transform: translate(0, 0) rotate(0); }
+  3.5714% { transform: translate(0.07rem, -0.04rem) rotate(0.08deg); }
+  7.1429% { transform: translate(0.286rem, -0.164rem) rotate(0.327deg); }
+  10.7143% { transform: translate(0.659rem, -0.376rem) rotate(0.753deg); }
+  14.2857% { transform: translate(1.188rem, -0.679rem) rotate(1.358deg); }
+  17.8571% { transform: translate(1.862rem, -1.064rem) rotate(2.127deg); }
+  21.4286% { transform: translate(2.649rem, -1.514rem) rotate(3.027deg); }
+  25% { transform: translate(3.5rem, -2rem) rotate(4deg); }
+  28.5714% { transform: translate(4.351rem, -2.486rem) rotate(4.973deg); }
+  32.1429% { transform: translate(5.138rem, -2.936rem) rotate(5.873deg); }
+  35.7143% { transform: translate(5.812rem, -3.321rem) rotate(6.642deg); }
+  39.2857% { transform: translate(6.341rem, -3.624rem) rotate(7.247deg); }
+  42.8571% { transform: translate(6.714rem, -3.836rem) rotate(7.673deg); }
+  46.4286% { transform: translate(6.93rem, -3.96rem) rotate(7.92deg); }
+  50% { transform: translate(7rem, -4rem) rotate(8deg); }
+  53.5714% { transform: translate(6.93rem, -3.96rem) rotate(7.92deg); }
+  57.1429% { transform: translate(6.714rem, -3.836rem) rotate(7.673deg); }
+  60.7143% { transform: translate(6.341rem, -3.624rem) rotate(7.247deg); }
+  64.2857% { transform: translate(5.812rem, -3.321rem) rotate(6.642deg); }
+  67.8571% { transform: translate(5.138rem, -2.936rem) rotate(5.873deg); }
+  71.4286% { transform: translate(4.351rem, -2.486rem) rotate(4.973deg); }
+  75% { transform: translate(3.5rem, -2rem) rotate(4deg); }
+  78.5714% { transform: translate(2.649rem, -1.514rem) rotate(3.027deg); }
+  82.1429% { transform: translate(1.862rem, -1.064rem) rotate(2.127deg); }
+  85.7143% { transform: translate(1.188rem, -0.679rem) rotate(1.358deg); }
+  89.2857% { transform: translate(0.659rem, -0.376rem) rotate(0.753deg); }
+  92.8571% { transform: translate(0.286rem, -0.164rem) rotate(0.327deg); }
+  96.4286% { transform: translate(0.07rem, -0.04rem) rotate(0.08deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+@-webkit-keyframes mcm-float-b {
+  0% { -webkit-transform: translate(0, 0) rotate(0); }
+  3.3333% { -webkit-transform: translate(-0.078rem, 0.03rem) rotate(-0.086deg); }
+  6.6667% { -webkit-transform: translate(-0.32rem, 0.124rem) rotate(-0.355deg); }
+  10% { -webkit-transform: translate(-0.735rem, 0.286rem) rotate(-0.817deg); }
+  13.3333% { -webkit-transform: translate(-1.327rem, 0.516rem) rotate(-1.474deg); }
+  16.6667% { -webkit-transform: translate(-2.086rem, 0.811rem) rotate(-2.318deg); }
+  20% { -webkit-transform: translate(-2.987rem, 1.162rem) rotate(-3.319deg); }
+  23.3333% { -webkit-transform: translate(-3.984rem, 1.549rem) rotate(-4.427deg); }
+  26.6667% { -webkit-transform: translate(-5.016rem, 1.951rem) rotate(-5.573deg); }
+  30% { -webkit-transform: translate(-6.013rem, 2.338rem) rotate(-6.681deg); }
+  33.3333% { -webkit-transform: translate(-6.914rem, 2.689rem) rotate(-7.682deg); }
+  36.6667% { -webkit-transform: translate(-7.673rem, 2.984rem) rotate(-8.526deg); }
+  40% { -webkit-transform: translate(-8.265rem, 3.214rem) rotate(-9.183deg); }
+  43.3333% { -webkit-transform: translate(-8.68rem, 3.376rem) rotate(-9.645deg); }
+  46.6667% { -webkit-transform: translate(-8.922rem, 3.47rem) rotate(-9.914deg); }
+  50% { -webkit-transform: translate(-9rem, 3.5rem) rotate(-10deg); }
+  53.3333% { -webkit-transform: translate(-8.922rem, 3.47rem) rotate(-9.914deg); }
+  56.6667% { -webkit-transform: translate(-8.68rem, 3.376rem) rotate(-9.645deg); }
+  60% { -webkit-transform: translate(-8.265rem, 3.214rem) rotate(-9.183deg); }
+  63.3333% { -webkit-transform: translate(-7.673rem, 2.984rem) rotate(-8.526deg); }
+  66.6667% { -webkit-transform: translate(-6.914rem, 2.689rem) rotate(-7.682deg); }
+  70% { -webkit-transform: translate(-6.013rem, 2.338rem) rotate(-6.681deg); }
+  73.3333% { -webkit-transform: translate(-5.016rem, 1.951rem) rotate(-5.573deg); }
+  76.6667% { -webkit-transform: translate(-3.984rem, 1.549rem) rotate(-4.427deg); }
+  80% { -webkit-transform: translate(-2.987rem, 1.162rem) rotate(-3.319deg); }
+  83.3333% { -webkit-transform: translate(-2.086rem, 0.811rem) rotate(-2.318deg); }
+  86.6667% { -webkit-transform: translate(-1.327rem, 0.516rem) rotate(-1.474deg); }
+  90% { -webkit-transform: translate(-0.735rem, 0.286rem) rotate(-0.817deg); }
+  93.3333% { -webkit-transform: translate(-0.32rem, 0.124rem) rotate(-0.355deg); }
+  96.6667% { -webkit-transform: translate(-0.078rem, 0.03rem) rotate(-0.086deg); }
+  100% { -webkit-transform: translate(0, 0) rotate(0); }
+}
+
+@keyframes mcm-float-b {
+  0% { transform: translate(0, 0) rotate(0); }
+  3.3333% { transform: translate(-0.078rem, 0.03rem) rotate(-0.086deg); }
+  6.6667% { transform: translate(-0.32rem, 0.124rem) rotate(-0.355deg); }
+  10% { transform: translate(-0.735rem, 0.286rem) rotate(-0.817deg); }
+  13.3333% { transform: translate(-1.327rem, 0.516rem) rotate(-1.474deg); }
+  16.6667% { transform: translate(-2.086rem, 0.811rem) rotate(-2.318deg); }
+  20% { transform: translate(-2.987rem, 1.162rem) rotate(-3.319deg); }
+  23.3333% { transform: translate(-3.984rem, 1.549rem) rotate(-4.427deg); }
+  26.6667% { transform: translate(-5.016rem, 1.951rem) rotate(-5.573deg); }
+  30% { transform: translate(-6.013rem, 2.338rem) rotate(-6.681deg); }
+  33.3333% { transform: translate(-6.914rem, 2.689rem) rotate(-7.682deg); }
+  36.6667% { transform: translate(-7.673rem, 2.984rem) rotate(-8.526deg); }
+  40% { transform: translate(-8.265rem, 3.214rem) rotate(-9.183deg); }
+  43.3333% { transform: translate(-8.68rem, 3.376rem) rotate(-9.645deg); }
+  46.6667% { transform: translate(-8.922rem, 3.47rem) rotate(-9.914deg); }
+  50% { transform: translate(-9rem, 3.5rem) rotate(-10deg); }
+  53.3333% { transform: translate(-8.922rem, 3.47rem) rotate(-9.914deg); }
+  56.6667% { transform: translate(-8.68rem, 3.376rem) rotate(-9.645deg); }
+  60% { transform: translate(-8.265rem, 3.214rem) rotate(-9.183deg); }
+  63.3333% { transform: translate(-7.673rem, 2.984rem) rotate(-8.526deg); }
+  66.6667% { transform: translate(-6.914rem, 2.689rem) rotate(-7.682deg); }
+  70% { transform: translate(-6.013rem, 2.338rem) rotate(-6.681deg); }
+  73.3333% { transform: translate(-5.016rem, 1.951rem) rotate(-5.573deg); }
+  76.6667% { transform: translate(-3.984rem, 1.549rem) rotate(-4.427deg); }
+  80% { transform: translate(-2.987rem, 1.162rem) rotate(-3.319deg); }
+  83.3333% { transform: translate(-2.086rem, 0.811rem) rotate(-2.318deg); }
+  86.6667% { transform: translate(-1.327rem, 0.516rem) rotate(-1.474deg); }
+  90% { transform: translate(-0.735rem, 0.286rem) rotate(-0.817deg); }
+  93.3333% { transform: translate(-0.32rem, 0.124rem) rotate(-0.355deg); }
+  96.6667% { transform: translate(-0.078rem, 0.03rem) rotate(-0.086deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+@-webkit-keyframes mcm-float-c {
+  0% { -webkit-transform: translate(0, 0) rotate(0); }
+  4.5455% { -webkit-transform: translate(0.081rem, 0.097rem) rotate(0.26deg); }
+  9.0909% { -webkit-transform: translate(0.336rem, 0.403rem) rotate(1.074deg); }
+  13.6364% { -webkit-transform: translate(0.772rem, 0.926rem) rotate(2.469deg); }
+  18.1818% { -webkit-transform: translate(1.378rem, 1.653rem) rotate(4.409deg); }
+  22.7273% { -webkit-transform: translate(2.11rem, 2.532rem) rotate(6.753deg); }
+  27.2727% { -webkit-transform: translate(2.89rem, 3.468rem) rotate(9.247deg); }
+  31.8182% { -webkit-transform: translate(3.622rem, 4.347rem) rotate(11.591deg); }
+  36.3636% { -webkit-transform: translate(4.228rem, 5.074rem) rotate(13.531deg); }
+  40.9091% { -webkit-transform: translate(4.664rem, 5.597rem) rotate(14.926deg); }
+  45.4545% { -webkit-transform: translate(4.919rem, 5.903rem) rotate(15.74deg); }
+  50% { -webkit-transform: translate(5rem, 6rem) rotate(16deg); }
+  54.5455% { -webkit-transform: translate(4.919rem, 5.903rem) rotate(15.74deg); }
+  59.0909% { -webkit-transform: translate(4.664rem, 5.597rem) rotate(14.926deg); }
+  63.6364% { -webkit-transform: translate(4.228rem, 5.074rem) rotate(13.531deg); }
+  68.1818% { -webkit-transform: translate(3.622rem, 4.347rem) rotate(11.591deg); }
+  72.7273% { -webkit-transform: translate(2.89rem, 3.468rem) rotate(9.247deg); }
+  77.2727% { -webkit-transform: translate(2.11rem, 2.532rem) rotate(6.753deg); }
+  81.8182% { -webkit-transform: translate(1.378rem, 1.653rem) rotate(4.409deg); }
+  86.3636% { -webkit-transform: translate(0.772rem, 0.926rem) rotate(2.469deg); }
+  90.9091% { -webkit-transform: translate(0.336rem, 0.403rem) rotate(1.074deg); }
+  95.4545% { -webkit-transform: translate(0.081rem, 0.097rem) rotate(0.26deg); }
+  100% { -webkit-transform: translate(0, 0) rotate(0); }
+}
+
+@keyframes mcm-float-c {
+  0% { transform: translate(0, 0) rotate(0); }
+  4.5455% { transform: translate(0.081rem, 0.097rem) rotate(0.26deg); }
+  9.0909% { transform: translate(0.336rem, 0.403rem) rotate(1.074deg); }
+  13.6364% { transform: translate(0.772rem, 0.926rem) rotate(2.469deg); }
+  18.1818% { transform: translate(1.378rem, 1.653rem) rotate(4.409deg); }
+  22.7273% { transform: translate(2.11rem, 2.532rem) rotate(6.753deg); }
+  27.2727% { transform: translate(2.89rem, 3.468rem) rotate(9.247deg); }
+  31.8182% { transform: translate(3.622rem, 4.347rem) rotate(11.591deg); }
+  36.3636% { transform: translate(4.228rem, 5.074rem) rotate(13.531deg); }
+  40.9091% { transform: translate(4.664rem, 5.597rem) rotate(14.926deg); }
+  45.4545% { transform: translate(4.919rem, 5.903rem) rotate(15.74deg); }
+  50% { transform: translate(5rem, 6rem) rotate(16deg); }
+  54.5455% { transform: translate(4.919rem, 5.903rem) rotate(15.74deg); }
+  59.0909% { transform: translate(4.664rem, 5.597rem) rotate(14.926deg); }
+  63.6364% { transform: translate(4.228rem, 5.074rem) rotate(13.531deg); }
+  68.1818% { transform: translate(3.622rem, 4.347rem) rotate(11.591deg); }
+  72.7273% { transform: translate(2.89rem, 3.468rem) rotate(9.247deg); }
+  77.2727% { transform: translate(2.11rem, 2.532rem) rotate(6.753deg); }
+  81.8182% { transform: translate(1.378rem, 1.653rem) rotate(4.409deg); }
+  86.3636% { transform: translate(0.772rem, 0.926rem) rotate(2.469deg); }
+  90.9091% { transform: translate(0.336rem, 0.403rem) rotate(1.074deg); }
+  95.4545% { transform: translate(0.081rem, 0.097rem) rotate(0.26deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@-webkit-keyframes mcm-spin    { from { -webkit-transform: rotate(0); } to { -webkit-transform: rotate(360deg); } }
+@keyframes         mcm-spin    { from { transform: rotate(0); }         to { transform: rotate(360deg); } }
+@-webkit-keyframes mcm-shift   { 0%, 100% { -webkit-transform: translate(0, 0); } 25% { -webkit-transform: translate(.3rem, .2rem); } 50% { -webkit-transform: translate(0, .4rem); } 75% { -webkit-transform: translate(-.3rem, .2rem); } }
+@keyframes         mcm-shift   { 0%, 100% { transform: translate(0, 0); }         25% { transform: translate(.3rem, .2rem); }         50% { transform: translate(0, .4rem); }         75% { transform: translate(-.3rem, .2rem); } }
+
+.float-a { -webkit-animation: mcm-float-a var(--float-a) steps(5) infinite; animation: mcm-float-a var(--float-a) steps(5) infinite; }
+.float-b { -webkit-animation: mcm-float-b var(--float-b) steps(6) infinite; animation: mcm-float-b var(--float-b) steps(6) infinite; }
+.float-c { -webkit-animation: mcm-float-c var(--float-c) steps(10) infinite; animation: mcm-float-c var(--float-c) steps(10) infinite; }
+.spin    { -webkit-animation: mcm-spin var(--spin) steps(360) infinite; animation: mcm-spin var(--spin) steps(360) infinite; }
+/* Whole-UI pixel shift: max 4px over 8 minutes, so the clock, chips and labels
+   never sit on the same pixels. On #header, #content and #footer (same timing,
+   so they move together); it keeps running when Animations is off. */
+.shift   { -webkit-animation: mcm-shift var(--shift) steps(4) infinite; animation: mcm-shift var(--shift) steps(4) infinite; }
+
+.delay-10 { -webkit-animation-delay: -10s; animation-delay: -10s; }
+.delay-20 { -webkit-animation-delay: -20s; animation-delay: -20s; }
+.delay-30 { -webkit-animation-delay: -30s; animation-delay: -30s; }
+.delay-45 { -webkit-animation-delay: -45s; animation-delay: -45s; }
+.delay-60 { -webkit-animation-delay: -60s; animation-delay: -60s; }
+
+#header,
+#content,
+#footer {
+  position: relative;
+}
+
+/* ---------------------------------------------------------------- Header */
+
+#header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+}
+
+.header-left,
+.header-right,
+.nav {
+  display: flex;
+  align-items: center;
+}
+
+.header-left {
+  gap: 2rem;
+  min-width: 0;
+}
+
+.header-right {
+  gap: 1.4rem;
+  flex: none;
+}
+
+.logo {
+  position: relative;
+  flex: none;
+  width: var(--logo);
+  height: var(--logo);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.logo i {
+  position: absolute;
+  left: 2.2rem;
+  top: .5rem;
+  width: .4rem;
+  height: 3.8rem;
+  border-radius: .2rem;
+  background: var(--bg);
+}
+
+.logo i:nth-child(2) { transform: rotate(60deg); }
+.logo i:nth-child(3) { transform: rotate(-60deg); }
+
+.greeting {
+  font-size: var(--fs-greeting);
+  font-weight: 600;
+  white-space: nowrap;
+  /* Long occasion greetings ("Happy birthday, Alex & Sam!") give way
+     before the menu does: they end in "…" in the top bar (Simple shows them whole). */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav {
+  flex: none;
+  gap: var(--nav-gap);
+  margin-left: 1.6rem;
+}
+
+.nav-pill {
+  height: var(--chip-h);
+  padding: 0 1.8rem;
+  border-radius: var(--r-pill);
+  color: var(--text-muted);
+  font-size: var(--fs-chip);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease, box-shadow var(--dur) ease;
+}
+
+.nav-pill.current {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--chip-h);
+  padding: 0 2rem;
+  border: .2rem solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-chip);
+  white-space: nowrap;
+}
+
+.chip + .chip {
+  margin-left: 1.4rem;
+}
+
+.chip strong {
+  margin-right: .8rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chip svg {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-right: 1rem;
+}
+
+.chip-warn {
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--text);
+}
+
+/* Weather chip (reference style): sun by day, moon at night, in the accent colour */
+.chip-weather {
+  color: var(--text);
+}
+
+.chip-weather svg {
+  stroke: var(--accent);
+  transition: stroke 1.2s ease;
+}
+
+.chip-demo strong {
+  color: var(--accent);
+}
+
+.clock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: 1rem;
+}
+
+.clock {
+  font-size: var(--fs-clock);
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* Date and remote battery share the line under the clock; with the battery
+   the top bar shows the short date ("Thu 19 Nov") so the chips keep clear of
+   the menu. The Simple layout always shows the long date. */
+.date-short,
+.date-line.has-battery .date-long,
+.simple-date .date-short {
+  display: none;
+}
+
+.date-line.has-battery .date-short,
+.simple-date .date-long {
+  display: inline;
+}
+
+/* Date and remote battery share the line under the clock */
+.date-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: .4rem;
+  white-space: nowrap;
+}
+
+.battery {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1rem;
+  color: var(--text-muted);
+  font-size: var(--fs-date);
+  letter-spacing: .1rem;
+}
+
+.battery::before {
+  content: '·';
+  margin-right: 1rem;
+}
+
+.battery svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-right: .6rem;
+}
+
+.battery.is-low {
+  color: var(--warn-line);
+  font-weight: 600;
+}
+
+.simple-date-line {
+  display: flex;
+  align-items: baseline;
+  margin-top: 2rem;
+}
+
+.simple-date-line .simple-date {
+  margin-top: 0;
+}
+
+.simple-date-line .battery {
+  margin-left: 1.6rem;
+  font-size: 3rem;
+}
+
+.simple-date-line .battery svg {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+.date {
+  line-height: 1.2;
+  color: var(--text-muted);
+  font-size: var(--fs-date);
+  letter-spacing: .1rem;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Content */
+
+#content {
+  flex: 1 1 0;
+  min-height: 0;
+  /* visible so focus rings at the content edge are not clipped; views scroll internally */
+  overflow: visible;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  height: 100%;
+}
+
+.label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: var(--label-h);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.label-note {
+  margin-left: .8rem;
+  letter-spacing: .1rem;
+  text-transform: none;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+  flex: none;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.section-head.start {
+  justify-content: flex-start;
+}
+
+.tag {
+  padding: 0 1.4rem;
+  border-radius: 1.4rem;
+  line-height: var(--label-h);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
+.empty-state {
+  color: var(--text-muted);
+  font-size: var(--fs-pill);
+  padding: 1.2rem 0;
+}
+
+/* ------------------------------------------------------------------ Hero */
+
+.hero {
+  display: flex;
+  gap: var(--hero-gap);
+  flex: none;
+  height: var(--hero-h);
+}
+
+.hero-copy {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.8rem;
+}
+
+.kicker {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-hero-title);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-sub {
+  color: var(--text-muted);
+  font-size: var(--fs-hero-sub);
+}
+
+.meter {
+  width: var(--progress-w);
+  height: .8rem;
+  margin-top: .6rem;
+  border-radius: .4rem;
+  background: var(--line);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: .4rem;
+  background: var(--text);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1.6rem;
+  margin-top: 1rem;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  height: var(--button-h);
+  padding: 0 3.2rem;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-button);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.btn svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.btn-primary {
+  padding: 0 3.6rem 0 2.8rem;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.btn-secondary {
+  border: .2rem solid var(--line-strong);
+  color: var(--text);
+}
+
+.hero-fade {
+  animation: hero-in .22s var(--ease);
+}
+
+@keyframes hero-in {
+  from { opacity: .35; transform: translateY(.6rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Artwork: the reference's day/night scene (design px at 1rem = 10px).
+   The sun and moon skies drift on a slow arc (--arc-day-cycle / --arc-night-cycle). */
+.art {
+  position: relative;
+  flex: none;
+  width: var(--art-w);
+  overflow: hidden;
+  border-radius: var(--r-art);
+  background: var(--art-ground);
+  transition: background-color 1.2s ease;
+}
+
+.art i {
+  position: absolute;
+  display: block;
+  transition: background-color 1.2s ease;
+}
+
+.art .art-sky {
+  left: 0;
+  top: 0;
+  width: var(--art-w);
+  height: var(--hero-h);
+}
+
+.art .sun   { left: 25rem; top: 4rem;  width: 22rem; height: 22rem; border-radius: 50%; background: var(--art-sun); }
+.art .sun-2 { left: 32rem; top: 10rem; width: 22rem; height: 22rem; border-radius: 50%; background: var(--art-sun-2); opacity: .85; }
+.art .moon  { left: 27rem; top: 4rem;  width: 20rem; height: 20rem; border-radius: 50%; background: var(--art-moon); }
+.art .moon-shade { left: 33rem; top: 2rem; width: 20rem; height: 20rem; border-radius: 50%; background: var(--art-ground); }
+.art .hill-1 { left: -6rem; top: 22rem; width: 60rem; height: 30rem; border-radius: 50% 50% 0 0; background: var(--art-hill-1); }
+.art .hill-2 { left: 30rem; top: 26rem; width: 52rem; height: 30rem; border-radius: 50% 50% 0 0; background: var(--art-hill-2); }
+.art .art-star { left: 8rem;  top: 6rem; width: 5.6rem; height: 5.6rem; }
+.art .twinkle  { left: 54rem; top: 7rem; width: 2.8rem; height: 2.8rem; }
+.art .star-dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--art-star); }
+.art .star-dot.s1 { left: 20rem; top: 15rem; }
+.art .star-dot.s2 { left: 50rem; top: 18rem; width: .6rem; height: .6rem; }
+.art .star-dot.s3 { left: 4rem;  top: 17rem; width: .6rem; height: .6rem; background: var(--art-twinkle); }
+
+.art .starburst {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.art .starburst b {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: .4rem;
+  height: 100%;
+  margin-left: -.2rem;
+  border-radius: .2rem;
+  transition: background-color 1.2s ease;
+}
+
+.art .art-star b { background: var(--art-star); }
+.art .twinkle b  { background: var(--art-twinkle); }
+.art .starburst b:nth-child(2) { -webkit-transform: rotate(45deg);  transform: rotate(45deg); }
+.art .starburst b:nth-child(3) { -webkit-transform: rotate(90deg);  transform: rotate(90deg); }
+.art .starburst b:nth-child(4) { -webkit-transform: rotate(135deg); transform: rotate(135deg); }
+
+.art .arc {
+  -webkit-animation: art-arc var(--arc-day-cycle) steps(15) infinite;   /* 7.5 s per sample, a step every 0.5 s */
+  animation: art-arc var(--arc-day-cycle) steps(15) infinite;
+}
+
+.art .arc.slow {
+  -webkit-animation-duration: var(--arc-night-cycle);
+  animation-duration: var(--arc-night-cycle);
+  -webkit-animation-timing-function: steps(20);                         /* 10 s per sample, a step every 0.5 s */
+  animation-timing-function: steps(20);
+}
+
+/* The arc goes out and back within one cycle (a ping-pong built into the
+   keyframes, eased per half as before) so it can move in steps with no flick
+   at the turnaround. 24 samples per cycle; see .art .arc for the step rate. */
+@-webkit-keyframes art-arc {
+  0% { -webkit-transform: translate(-7rem, 4rem); }
+  4.1667% { -webkit-transform: translate(-6.607rem, 3.674rem); }
+  8.3333% { -webkit-transform: translate(-5.378rem, 2.656rem); }
+  12.5% { -webkit-transform: translate(-3.5rem, 1.1rem); }
+  16.6667% { -webkit-transform: translate(-1.622rem, -0.456rem); }
+  20.8333% { -webkit-transform: translate(-0.393rem, -1.474rem); }
+  25% { -webkit-transform: translate(0, -1.8rem); }
+  29.1667% { -webkit-transform: translate(0.393rem, -1.474rem); }
+  33.3333% { -webkit-transform: translate(1.622rem, -0.456rem); }
+  37.5% { -webkit-transform: translate(3.5rem, 1.1rem); }
+  41.6667% { -webkit-transform: translate(5.378rem, 2.656rem); }
+  45.8333% { -webkit-transform: translate(6.607rem, 3.674rem); }
+  50% { -webkit-transform: translate(7rem, 4rem); }
+  54.1667% { -webkit-transform: translate(6.607rem, 3.674rem); }
+  58.3333% { -webkit-transform: translate(5.378rem, 2.656rem); }
+  62.5% { -webkit-transform: translate(3.5rem, 1.1rem); }
+  66.6667% { -webkit-transform: translate(1.622rem, -0.456rem); }
+  70.8333% { -webkit-transform: translate(0.393rem, -1.474rem); }
+  75% { -webkit-transform: translate(0, -1.8rem); }
+  79.1667% { -webkit-transform: translate(-0.393rem, -1.474rem); }
+  83.3333% { -webkit-transform: translate(-1.622rem, -0.456rem); }
+  87.5% { -webkit-transform: translate(-3.5rem, 1.1rem); }
+  91.6667% { -webkit-transform: translate(-5.378rem, 2.656rem); }
+  95.8333% { -webkit-transform: translate(-6.607rem, 3.674rem); }
+  100% { -webkit-transform: translate(-7rem, 4rem); }
+}
+
+@keyframes art-arc {
+  0% { transform: translate(-7rem, 4rem); }
+  4.1667% { transform: translate(-6.607rem, 3.674rem); }
+  8.3333% { transform: translate(-5.378rem, 2.656rem); }
+  12.5% { transform: translate(-3.5rem, 1.1rem); }
+  16.6667% { transform: translate(-1.622rem, -0.456rem); }
+  20.8333% { transform: translate(-0.393rem, -1.474rem); }
+  25% { transform: translate(0, -1.8rem); }
+  29.1667% { transform: translate(0.393rem, -1.474rem); }
+  33.3333% { transform: translate(1.622rem, -0.456rem); }
+  37.5% { transform: translate(3.5rem, 1.1rem); }
+  41.6667% { transform: translate(5.378rem, 2.656rem); }
+  45.8333% { transform: translate(6.607rem, 3.674rem); }
+  50% { transform: translate(7rem, 4rem); }
+  54.1667% { transform: translate(6.607rem, 3.674rem); }
+  58.3333% { transform: translate(5.378rem, 2.656rem); }
+  62.5% { transform: translate(3.5rem, 1.1rem); }
+  66.6667% { transform: translate(1.622rem, -0.456rem); }
+  70.8333% { transform: translate(0.393rem, -1.474rem); }
+  75% { transform: translate(0, -1.8rem); }
+  79.1667% { transform: translate(-0.393rem, -1.474rem); }
+  83.3333% { transform: translate(-1.622rem, -0.456rem); }
+  87.5% { transform: translate(-3.5rem, 1.1rem); }
+  91.6667% { transform: translate(-5.378rem, 2.656rem); }
+  95.8333% { transform: translate(-6.607rem, 3.674rem); }
+  100% { transform: translate(-7rem, 4rem); }
+}
+
+/* ---- Morning: the sun is barely up. It sits low, half behind the hills,
+   under faint dawn streaks, and rises and dips (art-rise) instead of arcing.
+   The 12:00 switch to afternoon swaps the animation and position; the motion
+   clock (launcher.js) re-places it so nothing restarts. */
+@-webkit-keyframes art-rise {
+  0% { -webkit-transform: translate(-2.4rem, 2.2rem); }
+  4.1667% { -webkit-transform: translate(-2.335rem, 2.159rem); }
+  8.3333% { -webkit-transform: translate(-2.131rem, 2.032rem); }
+  12.5% { -webkit-transform: translate(-1.78rem, 1.813rem); }
+  16.6667% { -webkit-transform: translate(-1.287rem, 1.505rem); }
+  20.8333% { -webkit-transform: translate(-0.678rem, 1.124rem); }
+  25% { -webkit-transform: translate(0, 0.7rem); }
+  29.1667% { -webkit-transform: translate(0.678rem, 0.276rem); }
+  33.3333% { -webkit-transform: translate(1.287rem, -0.105rem); }
+  37.5% { -webkit-transform: translate(1.78rem, -0.413rem); }
+  41.6667% { -webkit-transform: translate(2.131rem, -0.632rem); }
+  45.8333% { -webkit-transform: translate(2.335rem, -0.759rem); }
+  50% { -webkit-transform: translate(2.4rem, -0.8rem); }
+  54.1667% { -webkit-transform: translate(2.335rem, -0.759rem); }
+  58.3333% { -webkit-transform: translate(2.131rem, -0.632rem); }
+  62.5% { -webkit-transform: translate(1.78rem, -0.413rem); }
+  66.6667% { -webkit-transform: translate(1.287rem, -0.105rem); }
+  70.8333% { -webkit-transform: translate(0.678rem, 0.276rem); }
+  75% { -webkit-transform: translate(0, 0.7rem); }
+  79.1667% { -webkit-transform: translate(-0.678rem, 1.124rem); }
+  83.3333% { -webkit-transform: translate(-1.287rem, 1.505rem); }
+  87.5% { -webkit-transform: translate(-1.78rem, 1.813rem); }
+  91.6667% { -webkit-transform: translate(-2.131rem, 2.032rem); }
+  95.8333% { -webkit-transform: translate(-2.335rem, 2.159rem); }
+  100% { -webkit-transform: translate(-2.4rem, 2.2rem); }
+}
+
+@keyframes art-rise {
+  0% { transform: translate(-2.4rem, 2.2rem); }
+  4.1667% { transform: translate(-2.335rem, 2.159rem); }
+  8.3333% { transform: translate(-2.131rem, 2.032rem); }
+  12.5% { transform: translate(-1.78rem, 1.813rem); }
+  16.6667% { transform: translate(-1.287rem, 1.505rem); }
+  20.8333% { transform: translate(-0.678rem, 1.124rem); }
+  25% { transform: translate(0, 0.7rem); }
+  29.1667% { transform: translate(0.678rem, 0.276rem); }
+  33.3333% { transform: translate(1.287rem, -0.105rem); }
+  37.5% { transform: translate(1.78rem, -0.413rem); }
+  41.6667% { transform: translate(2.131rem, -0.632rem); }
+  45.8333% { transform: translate(2.335rem, -0.759rem); }
+  50% { transform: translate(2.4rem, -0.8rem); }
+  54.1667% { transform: translate(2.335rem, -0.759rem); }
+  58.3333% { transform: translate(2.131rem, -0.632rem); }
+  62.5% { transform: translate(1.78rem, -0.413rem); }
+  66.6667% { transform: translate(1.287rem, -0.105rem); }
+  70.8333% { transform: translate(0.678rem, 0.276rem); }
+  75% { transform: translate(0, 0.7rem); }
+  79.1667% { transform: translate(-0.678rem, 1.124rem); }
+  83.3333% { transform: translate(-1.287rem, 1.505rem); }
+  87.5% { transform: translate(-1.78rem, 1.813rem); }
+  91.6667% { transform: translate(-2.131rem, 2.032rem); }
+  95.8333% { transform: translate(-2.335rem, 2.159rem); }
+  100% { transform: translate(-2.4rem, 2.2rem); }
+}
+
+html.theme-morning .art .arc,
+html.theme-morning .simple-sky .sky-move.arc {
+  -webkit-animation: art-rise var(--rise-cycle) steps(20) infinite;   /* a step every 0.5 s */
+  animation: art-rise var(--rise-cycle) steps(20) infinite;
+}
+
+html.theme-morning .art .sun   { left: 30rem;   top: 18rem;   width: 24rem; height: 24rem; }
+html.theme-morning .art .sun-2 { left: 37.2rem; top: 22.2rem; width: 24rem; height: 24rem; }
+.art .dawn { height: .6rem; border-radius: .3rem; background: var(--art-dawn); }
+.art .dawn.d1 { left: 4rem;  top: 11.8rem; width: 30rem; }
+.art .dawn.d2 { left: 11rem; top: 14.6rem; width: 42rem; }
+.art .dawn.d3 { left: 38rem; top: 17.4rem; width: 22rem; }
+
+/* 12-hour clock: a smaller AM/PM after the time (never under 18px) */
+.ampm {
+  margin-left: .4rem;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: .1rem;
+}
+
+.simple-time .ampm {
+  margin-left: 1.6rem;
+  font-size: 6rem;
+}
+
+/* Search and Settings at the end of the Apps row: Simple layout only */
+.tile.tile-tool {
+  display: none;
+}
+
+html.layout-simple .tile.tile-tool {
+  display: flex;
+}
+
+.tool-icon {
+  width: 3.2rem;
+  height: 3.2rem;
+  margin-bottom: .6rem;
+}
+
+/* ---------------------------------------------------------- Simple layout
+   Home only, when Settings → Home layout is Simple (<html class="layout-simple">):
+   big greeting, clock, date and weather line, a large drifting sun or moon on
+   the right, and the Apps row along the bottom. The hero, Recommended, Inputs,
+   the top bar's logo, greeting, menu, counts and weather chips and its clock
+   are hidden; warnings and the holiday countdown still show. Design px at 1rem = 10px. */
+.simple-view,
+.simple-sky {
+  display: none;
+}
+
+html.layout-simple .simple-view {
+  display: flex;
+  flex-direction: column;
+  margin-top: 3rem;
+}
+
+html.layout-simple .simple-sky {
+  display: block;
+}
+
+html.layout-simple #hero,
+html.layout-simple #recommended,
+html.layout-simple .strip,
+html.layout-simple [data-section="Apps"] > .section-head,
+html.layout-simple .header-left,
+html.layout-simple #status .chip:not(.chip-warn):not(.chip-countdown),
+html.layout-simple .clock-wrap {
+  display: none;
+}
+
+html.layout-simple #header {
+  justify-content: flex-end;
+}
+
+html.layout-simple [data-section="Apps"] {
+  margin-top: auto;
+}
+
+/* Connected devices (Simple layout): devices, a thin divider, then the apps,
+   as one row along the bottom (design/Simple-*.dc.html). Only rendered when
+   Show on Home → Connected devices is on and a device is plugged in; hidden
+   outside the Simple layout (e.g. behind Search). The whole row scrolls as
+   one, so moving right slides the devices off to the left and the apps get
+   the full width. */
+.devices-group,
+.devices-divider,
+.apps-group > .label {
+  display: none;
+}
+
+html.layout-simple .bottom-row {
+  display: flex;
+  align-items: flex-end;
+  /* reserve room for the focus ring, then cancel it out of the layout */
+  margin: calc(-1 * var(--ring-reach));
+  padding: var(--ring-reach);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding: 0 var(--ring-reach);
+  scrollbar-width: none;
+}
+
+html.layout-simple .bottom-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Inside it, the Apps row doesn't scroll on its own */
+html.layout-simple .bottom-row .row-apps {
+  overflow: visible;
+}
+
+html.layout-simple .devices-group {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+html.layout-simple .apps-group {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+
+html.layout-simple .devices-group > .label,
+html.layout-simple .apps-group > .label {
+  display: block;
+  margin-bottom: 1.4rem;
+}
+
+html.layout-simple .devices-divider {
+  display: block;
+  flex: none;
+  width: .2rem;
+  height: 9.6rem;
+  /* the Apps row pulls itself left by the ring reach, so add it back on the right */
+  margin: 0 calc(2.8rem + var(--ring-reach)) 3.2rem 2.8rem;
+  border-radius: .1rem;
+  background: var(--line);
+  transition: var(--theme-fade);
+}
+
+/* Same height as the Apps row's tiles, so both groups' tiles share a centre line */
+.devices {
+  display: flex;
+  align-items: center;
+  gap: var(--tile-gap);
+  height: var(--tile-row-h);
+}
+
+.device {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 26rem;                    /* room for names like "Steam Machine" */
+  height: var(--tile-h);
+  padding: 0 2.2rem;
+  border: none;
+  border-radius: var(--r-tile);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  transition: width var(--dur) var(--ease), height var(--dur) var(--ease),
+    border-radius var(--dur) var(--ease), box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.device-icon {
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  margin-right: 1.4rem;
+}
+
+.device-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.device-name {
+  overflow: hidden;
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.device-port {
+  margin-top: .2rem;
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The pinned device: accent colour, always in the larger selected shape */
+.device.is-pinned {
+  background: var(--accent-3);
+  color: var(--on-accent-3);
+}
+
+.device.is-pinned .device-port {
+  color: var(--on-accent-3);
+}
+
+.device.is-pinned,
+.device.is-focused {
+  width: 30rem;
+  height: var(--tile-focus-h);
+  padding: 0 2.8rem;
+  border-radius: var(--r-tile-focus);
+}
+
+.device.is-pinned .device-icon,
+.device.is-focused .device-icon {
+  width: 5.2rem;
+  height: 5.2rem;
+  margin-right: 1.8rem;
+}
+
+.device.is-pinned .device-name,
+.device.is-focused .device-name {
+  font-size: 3.2rem;
+  font-weight: 700;
+}
+
+.device.is-focused {
+  box-shadow: var(--focus-ring);
+}
+
+.simple-greeting { font-size: 2.6rem; letter-spacing: .8rem; text-transform: uppercase; color: var(--accent); font-weight: 600;
+  transition: color 1.2s ease; }
+.simple-clock { display: flex; flex-direction: column; }
+.simple-time { font-size: 24rem; font-weight: 300; line-height: .9; letter-spacing: -.4rem; margin-top: 1.6rem; }
+.simple-date { font-size: 4rem; color: var(--text-muted); margin-top: 2rem; }
+.simple-weather { display: flex; align-items: center; margin-top: 3.6rem; }
+.simple-weather svg { width: 4rem; height: 4rem; margin-right: 1.6rem; stroke: var(--accent); transition: stroke 1.2s ease; }
+.simple-temp { font-size: 3.6rem; font-weight: 500; margin-right: 1.2rem; }
+.simple-place { font-size: 3rem; color: var(--text-muted); }
+.simple-forecast { margin-top: 1.6rem; color: var(--text-muted); font-size: 2.6rem; white-space: nowrap; }
+
+/* The sky: in the launcher's own coordinates, behind the content and not
+   pixel-shifted (like the reference). Every rule is scoped to an element
+   class, so nothing broad can resize the horizon over the sun. */
+.simple-sky { position: absolute; left: 116rem; top: 10rem; width: 64rem; height: 56rem; pointer-events: none; }
+.simple-sky .sky-clip,
+.simple-sky .sky-move { position: absolute; left: 0; top: 0; width: 64rem; height: 56rem; }
+.simple-sky .big-sun,
+.simple-sky .big-sun-2,
+.simple-sky .big-moon,
+.simple-sky .big-twinkle,
+.simple-sky .big-dawn { position: absolute; transition: background-color 1.2s ease, box-shadow 1.2s ease; }
+.simple-sky .big-sun   { left: 10rem; top: 4rem;  width: 38rem; height: 38rem; border-radius: 50%; background: var(--accent); }
+.simple-sky .big-sun-2 { left: 20rem; top: 13rem; width: 38rem; height: 38rem; border-radius: 50%; background: var(--accent-2); opacity: .85; }
+.simple-sky .big-star  { position: absolute; left: 3rem; top: 3rem; width: 7rem; height: 7rem; }
+.simple-sky .big-star b { background: var(--text); }
+/* Crescent: a transparent circle whose offset shadow is the moon */
+.simple-sky .big-moon  { left: 23rem; top: 2rem; width: 36rem; height: 36rem; border-radius: 50%; box-shadow: -11rem 4rem 0 0 var(--text); }
+.simple-sky .big-twinkle { left: 47rem; top: 4rem; width: 4.4rem; height: 4.4rem; }
+.simple-sky .big-twinkle b { background: var(--accent); }
+
+.simple-sky .arc {
+  -webkit-animation: art-arc var(--sky-arc-cycle) steps(20) infinite;
+  animation: art-arc var(--sky-arc-cycle) steps(20) infinite;
+}
+
+/* Morning: the big sun cut off at a horizon line, with dawn streaks */
+html.theme-morning .simple-sky .sky-clip { height: 47rem; overflow: hidden; }
+html.theme-morning .simple-sky .big-sun   { left: 13rem; top: 25rem; }
+html.theme-morning .simple-sky .big-sun-2 { left: 23rem; top: 32rem; }
+html.theme-morning .simple-sky .big-star  { left: 4rem;  top: 12rem; }
+.simple-sky .horizon { position: absolute; left: 0; top: 46.6rem; width: 64rem; height: .8rem; border-radius: .4rem;
+  background: var(--accent-3); transition: background-color 1.2s ease; }
+.simple-sky .big-dawn { height: .6rem; border-radius: .3rem; background: var(--line); }
+.simple-sky .big-dawn.b1 { left: 6rem;  top: 30rem; width: 24rem; }
+.simple-sky .big-dawn.b2 { left: 38rem; top: 34rem; width: 22rem; }
+
+/* ------------------------------------------------------- Horizontal rows */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--tile-gap);
+  /* reserve room for the focus ring, then cancel it out of the layout */
+  margin: calc(-1 * var(--ring-reach));
+  padding: var(--ring-reach);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding: 0 var(--ring-reach);
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.row-apps {
+  height: calc(var(--tile-row-h) + 2 * var(--ring-reach));
+}
+
+/* ----------------------------------------------------------------- Tiles */
+
+.tile {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  width: var(--tile-w);
+  height: var(--tile-h);
+  padding: 0 1.6rem;
+  border-radius: var(--r-tile);
+  background: var(--tone-bg, var(--panel));
+  color: var(--tone-ink, var(--text));
+  font-size: var(--fs-tile);
+  font-weight: 600;
+  text-align: center;
+  transition: width var(--dur) var(--ease), height var(--dur) var(--ease),
+    border-radius var(--dur) var(--ease), font-size var(--dur) var(--ease), box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.tile-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-meta {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-card-meta);
+  font-weight: 500;
+  opacity: .8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-mark {
+  position: absolute;
+  top: 1rem;
+  right: 1.4rem;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+/* Home apps row: the focused tile grows into the asymmetric "selected" shape */
+.row-apps .tile.is-focused {
+  width: var(--tile-focus-w);
+  height: var(--tile-focus-h);
+  border-radius: var(--r-tile-focus);
+  font-size: var(--fs-tile-focus);
+  font-weight: 700;
+  letter-spacing: .05rem;
+}
+
+.row-apps .tile-more.is-focused {
+  width: var(--more-w);
+  height: var(--tile-h);
+  font-size: var(--fs-chip);
+  font-weight: 400;
+}
+
+.tile-more {
+  width: var(--more-w);
+  border: .3rem dashed var(--line-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-chip);
+  font-weight: 400;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+  width: 4rem;
+}
+
+.mini-grid i {
+  height: 1.7rem;
+  border-radius: .5rem;
+}
+
+.mini-grid i:nth-child(1) { background: var(--accent-3); }
+.mini-grid i:nth-child(2) { background: var(--accent); }
+.mini-grid i:nth-child(3) { background: var(--accent-2); }
+.mini-grid i:nth-child(4) { background: var(--accent-4); }
+
+/* --------------------------------------------------- Recommended cards */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--card-cols), minmax(0, 1fr));
+  gap: var(--card-gap);
+  height: var(--card-h);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  height: var(--card-h);
+  padding: 0;
+  border-radius: var(--r-card);
+  text-align: left;
+  transition: box-shadow var(--dur) ease, border-radius var(--dur) var(--ease), var(--theme-fade);
+}
+
+.card-body {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: 1.8rem;
+}
+
+.card-title {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-meta {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-card-meta);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Five card looks from the reference, used in order (c-1…c-5) */
+.card .shape,
+.card .shape-2 {
+  position: absolute;
+  display: block;
+  transition: background-color 1.2s ease, border-color 1.2s ease;
+}
+
+.c-1 { background: var(--accent-3); color: var(--on-accent-3); }
+.c-1 .shape { right: -3rem; top: -3rem; width: 14rem; height: 14rem; border-radius: 50%; background: var(--accent); }
+.c-2 { background: var(--paper); color: var(--on-accent); }
+.c-2 .shape   { right: 2rem; top: 2rem;   width: 11rem; height: 5.5rem; border-radius: 11rem 11rem 0 0; background: var(--accent-2); }
+.c-2 .shape-2 { right: 2rem; top: 7.5rem; width: 11rem; height: 5.5rem; border-radius: 0 0 11rem 11rem; background: var(--accent-4); }
+.c-3 { background: var(--accent-2); color: var(--on-accent-2); }
+.c-3 .shape { right: -4rem; bottom: -6rem; width: 18rem; height: 18rem; border-radius: 50%; border: 2.2rem solid var(--accent-deep); }
+.c-4 { background: var(--accent-4); color: var(--on-accent-4); }
+.c-4 .shape { right: 2.4rem; top: 2.2rem; width: 9rem; height: 9rem; border-radius: 2.2rem; background: var(--paper);
+  -webkit-transform: rotate(18deg); transform: rotate(18deg); }
+.c-5 { background: var(--panel); color: var(--text); }
+.c-5 .shape   { right: 2.4rem; top: 1.6rem; width: 6rem; height: 6rem; border-radius: 50%; background: var(--accent); }
+.c-5 .shape-2 { right: 6rem;   top: 4rem;   width: 6rem; height: 6rem; border-radius: 50%; background: var(--accent-3); }
+.c-5 .card-meta { color: var(--text-muted); }
+
+/* Cards from the apps' own LG Home content. With Recommended artwork set to
+   the titles' artwork, the picture covers the card's look (which shows until,
+   or if never, it loads) with a fade behind the text (.has-art). With
+   Default art, cards keep the reference's colours and shapes and its text
+   colours, like every other card. The row scrolls past five. */
+.cards.is-content {
+  display: flex;
+  gap: var(--card-gap);
+  height: calc(var(--card-h) + 2 * var(--ring-reach));
+  margin: calc(-1 * var(--ring-reach));
+  padding: var(--ring-reach);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding: 0 var(--ring-reach);
+  scrollbar-width: none;
+}
+
+.cards.is-content::-webkit-scrollbar {
+  display: none;
+}
+
+.cards.is-content .card {
+  flex: none;
+  /* A fixed width, not a percentage: the TV's browser squeezed percentage-
+     width cards in a scrolling row to a few pixels. 172.8rem is the content
+     width (192rem canvas − 2 × 9.6rem padding). */
+  width: calc((172.8rem - 4 * var(--card-gap)) / 5);
+  min-width: calc((172.8rem - 4 * var(--card-gap)) / 5);
+}
+
+.content-card .card-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.content-card .card-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  height: 75%;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  opacity: .92;
+}
+
+.content-card.has-art .card-body {
+  color: var(--text);
+}
+
+.content-card.has-art .card-meta {
+  color: var(--text-muted);
+}
+
+/* Empty slot: the card's look, faded, with nothing to focus */
+.card.is-placeholder {
+  opacity: .35;
+}
+
+.hint-inline {
+  margin-left: 1.6rem;
+}
+
+/* ------------------------------------------------------- Pills (inputs) */
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex: none;
+  margin-top: auto;
+  min-width: 0;
+}
+
+.strip .label {
+  flex: none;
+  margin-right: 1rem;
+}
+
+.strip .row {
+  flex: 1 1 auto;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.strip .hint {
+  flex: none;
+  margin-left: auto;
+}
+
+.pill {
+  flex: none;
+  height: var(--pill-h);
+  padding: 0 2.2rem;
+  border: .2rem solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-pill);
+  white-space: nowrap;
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.pill .muted {
+  color: var(--text-muted);
+}
+
+/* -------------------------------------------------------------- Focus */
+
+.is-focused,
+.nav-pill.is-focused,
+.tile.is-focused,
+.card.is-focused,
+.pill.is-focused,
+.btn.is-focused,
+.key.is-focused,
+.setting-button.is-focused,
+.quiet-button.is-focused {
+  box-shadow: var(--focus-ring);
+}
+
+.nav-pill.is-focused {
+  color: var(--text);
+}
+
+.card.is-focused {
+  border-radius: 2.4rem 2.4rem 2.4rem 4.8rem;
+}
+
+.pill.is-focused,
+.setting-button.is-focused,
+.quiet-button.is-focused {
+  border-color: var(--text);
+}
+
+/* ----------------------------------------------------- Secondary views */
+
+.screen-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* room for the focus ring and the footer */
+  margin: calc(-1 * var(--ring-reach));
+  padding: var(--ring-reach) var(--ring-reach) 7rem;
+  scroll-padding: 2rem 0 7rem;
+  scrollbar-width: none;
+  /* fade the list out above the footer */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 9rem), transparent calc(100% - 3rem));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 9rem), transparent calc(100% - 3rem));
+}
+
+.screen-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.screen-head {
+  margin-bottom: 3.6rem;
+}
+
+.screen-title {
+  margin: 1rem 0 1.2rem;
+  font-size: var(--fs-screen-title);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.05rem;
+}
+
+.screen-subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-hero-sub);
+}
+
+.screen-scroll .section {
+  margin-bottom: 4rem;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tile-gap);
+}
+
+.grid .tile.is-focused {
+  border-radius: var(--r-tile-focus);
+}
+
+.grid .tile-wide {
+  width: calc(var(--tile-w) * 1.4);
+}
+
+/* Settings: the top block follows the reference mock-up (design/Settings.dc.html):
+   Home layout cards and Colour palette rows on the left, Show on Home
+   switches on the right. Design px at 1rem = 10px. */
+.home-settings {
+  display: flex;
+  margin-bottom: 4.8rem;
+}
+
+.settings-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.settings-col-right {
+  flex: none;
+  width: 72rem;
+  margin-left: 7.2rem;
+}
+
+.settings-block + .settings-block {
+  margin-top: 4.4rem;
+}
+
+.home-settings .label {
+  display: block;
+  margin-bottom: 1.8rem;
+}
+
+.option-name {
+  display: block;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.option-desc {
+  display: block;
+  margin-top: .2rem;
+  color: var(--text-muted);
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+
+.layout-cards {
+  display: flex;
+}
+
+.layout-card,
+.palette-row {
+  border: .3rem solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.layout-card.is-selected,
+.palette-row.is-selected {
+  border-color: var(--text);
+  background: var(--panel);
+}
+
+.layout-card {
+  display: flex;
+  flex-direction: column;
+  width: 38rem;
+  min-height: 25rem;     /* the reference size; grows if a description wraps */
+  padding: 2.2rem;
+  border-radius: 3.2rem;
+}
+
+.layout-card + .layout-card {
+  margin-left: 2.4rem;
+}
+
+.layout-preview {
+  position: relative;
+  display: block;
+  flex: none;
+  /* An explicit width: every piece inside is absolutely positioned, so if a
+     TV browser doesn't stretch content inside a <button>, the frame would
+     otherwise collapse to nothing and the preview vanish. */
+  width: 100%;
+  align-self: stretch;
+  height: 13.2rem;
+  margin-bottom: 1.6rem;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: var(--bg);
+}
+
+.layout-preview i {
+  position: absolute;
+  display: block;
+  transition: background-color 1.2s ease;
+}
+
+/* Mini previews (colours from the active palette) */
+.preview-full .p1 { left: 1.6rem; top: 1.4rem; width: 12rem; height: 1rem; border-radius: .5rem; background: var(--line); }
+.preview-full .p2 { left: 1.6rem; top: 3.4rem; width: 15rem; height: 1.8rem; border-radius: .5rem; background: var(--text); }
+.preview-full .p3 { right: 1.6rem; top: 1.4rem; width: 12rem; height: 5.2rem; border-radius: 1rem 2.6rem 1rem 1rem; background: var(--paper); }
+.preview-full .t1 { left: 1.6rem; top: 7.8rem; width: 5rem; height: 2.2rem; border-radius: .7rem; background: var(--accent-2); }
+.preview-full .t2 { left: 7.4rem; top: 8rem; width: 3.8rem; height: 1.8rem; border-radius: .6rem; background: var(--accent-3); }
+.preview-full .t3 { left: 12rem; top: 8rem; width: 3.8rem; height: 1.8rem; border-radius: .6rem; background: var(--accent-4); }
+.preview-full .t4 { left: 16.6rem; top: 8rem; width: 3.8rem; height: 1.8rem; border-radius: .6rem; background: var(--accent); }
+.preview-full .p4 { left: 1.6rem; top: 10.8rem; width: 30rem; height: 1.2rem; border-radius: .5rem; background: var(--line); }
+.preview-simple .p1 { left: 1.8rem; top: 2.2rem; width: 14rem; height: 4rem; border-radius: .8rem; background: var(--text); }
+.preview-simple .p2 { left: 1.8rem; top: 7rem; width: 9rem; height: 1rem; border-radius: .5rem; background: var(--line-strong); }
+.preview-simple .s1 { right: 3rem; top: 1.4rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--accent); }
+.preview-simple .s2 { right: 1.6rem; top: 3.4rem; width: 7rem; height: 7rem; border-radius: 50%; background: var(--accent-2); opacity: .85; }
+.preview-simple .t1 { left: 1.8rem; top: 10rem; width: 5rem; height: 2rem; border-radius: .7rem; background: var(--accent-2); }
+.preview-simple .t2 { left: 7.6rem; top: 10.2rem; width: 3.6rem; height: 1.6rem; border-radius: .6rem; background: var(--accent-3); }
+.preview-simple .t3 { left: 12rem; top: 10.2rem; width: 3.6rem; height: 1.6rem; border-radius: .6rem; background: var(--accent-4); }
+.preview-simple .t4 { left: 16.4rem; top: 10.2rem; width: 3.6rem; height: 1.6rem; border-radius: .6rem; background: var(--accent); }
+
+.palette-list {
+  width: 78.4rem;
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 7.6rem;
+  padding: 0 3rem 0 2.2rem;
+  border-radius: 3.8rem;
+}
+
+.palette-row + .palette-row {
+  margin-top: 1.2rem;
+}
+
+.palette-row .option-name {
+  font-size: 2.4rem;
+}
+
+.palette-row .option-desc {
+  margin: 0 0 0 auto;
+  font-size: 1.9rem;
+}
+
+/* Three overlapping swatches per palette (fixed colours in css/theme.css) */
+.swatches {
+  display: flex;
+  flex: none;
+  margin-right: 1.8rem;
+}
+
+.swatches i {
+  display: block;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: .3rem solid var(--bg);
+  border-radius: 50%;
+}
+
+.swatches i + i {
+  margin-left: -1.2rem;
+}
+
+.sw-auto i:nth-child(1)      { background: var(--sw-morning-1); }
+.sw-auto i:nth-child(2)      { background: var(--sw-afternoon-1); }
+.sw-auto i:nth-child(3)      { background: var(--sw-night-1); }
+.sw-morning i:nth-child(1)   { background: var(--sw-morning-1); }
+.sw-morning i:nth-child(2)   { background: var(--sw-morning-2); }
+.sw-morning i:nth-child(3)   { background: var(--sw-morning-3); }
+.sw-afternoon i:nth-child(1) { background: var(--sw-afternoon-1); }
+.sw-afternoon i:nth-child(2) { background: var(--sw-afternoon-2); }
+.sw-afternoon i:nth-child(3) { background: var(--sw-afternoon-3); }
+.sw-night i:nth-child(1)     { background: var(--sw-night-1); }
+.sw-night i:nth-child(2)     { background: var(--sw-night-2); }
+.sw-night i:nth-child(3)     { background: var(--sw-night-3); }
+
+/* Show on Home: one panel of switch rows */
+.switch-panel {
+  overflow: hidden;
+  border: .2rem solid var(--line);
+  border-radius: 3.2rem;
+  background: var(--surface);
+  transition: var(--theme-fade);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 2.6rem 3.2rem;
+  border-bottom: .2rem solid var(--line);
+  color: var(--text);
+  text-align: left;
+  transition: box-shadow var(--dur) ease, background-color var(--dur) ease, var(--theme-fade);
+}
+
+.switch-row:last-child {
+  border-bottom: none;
+}
+
+/* The panel is rounded and clips its rows, so the first and last rows follow
+   its inner curve; otherwise a focused row's ring is cut off at the corners. */
+.switch-row:first-child {
+  border-radius: 3rem 3rem 0 0;          /* panel radius 3.2rem − its .2rem border */
+}
+
+.switch-row:last-child {
+  border-radius: 0 0 3rem 3rem;
+}
+
+.switch-row:only-child {
+  border-radius: 3rem;
+}
+
+/* Inside a clipped panel the outer ring would be cut off, so focus is drawn inside */
+.switch-row.is-focused {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 .4rem var(--text);
+}
+
+.switch-text {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: 2.4rem;
+}
+
+.switch-state {
+  flex: none;
+  width: 3.6rem;
+  margin-right: 2.4rem;
+  color: var(--text-muted);
+  font-size: 1.8rem;
+  text-align: right;
+}
+
+.switch-track {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 8.4rem;
+  height: 4.6rem;
+  border-radius: 2.3rem;
+  background: var(--line);
+  transition: background-color var(--dur) ease;
+}
+
+.switch-track.is-on {
+  background: var(--accent);
+}
+
+.switch-knob {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: var(--text);
+  transition: left var(--dur) var(--ease);
+}
+
+.switch-track.is-on .switch-knob {
+  left: 4.3rem;
+}
+
+.settings-note {
+  margin: 2.6rem 0 0;
+  color: var(--text-muted);
+  font-size: 1.8rem;
+  line-height: 1.5;
+}
+
+/* On/off rows under More settings use the same switch */
+.setting-switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: .4rem .4rem .4rem 1.6rem;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  transition: box-shadow var(--dur) ease;
+}
+
+.setting-switch .switch-state {
+  margin-right: 1.6rem;
+}
+
+.settings-list {
+  max-width: 132rem;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4rem;
+  min-height: 9.6rem;
+  padding: 1.6rem 0;
+  border-bottom: .2rem solid var(--line);
+}
+
+.setting-label {
+  font-size: var(--fs-pill);
+  font-weight: 500;
+}
+
+.setting-description {
+  display: block;
+  margin-top: .4rem;
+  color: var(--text-muted);
+  font-size: var(--fs-card-meta);
+  font-weight: 400;
+}
+
+.setting-button {
+  flex: none;
+  min-width: 18rem;
+  height: var(--chip-h);
+  padding: 0 2.4rem;
+  border: .2rem solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: var(--fs-chip);
+  font-weight: 600;
+
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.manage-list {
+  max-width: 132rem;
+  margin: 0 0 4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.manage-list li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 7.2rem;
+  padding: 1rem 0;
+  border-bottom: .2rem solid var(--line);
+}
+
+.manage-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-pill);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manage-note {
+  color: var(--text-muted);
+}
+
+.quiet-button {
+  flex: none;
+  min-width: 6.4rem;
+  height: 4.4rem;
+  padding: 0 1.8rem;
+  border: .2rem solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-card-meta);
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.quiet-button.is-focused {
+  color: var(--text);
+}
+
+.screen-scroll > .quiet-button {
+  margin-bottom: 1.6rem;
+}
+
+/* Search overlay: the view underneath is hidden so nothing peeks around the panel */
+#content.has-overlay > :not(.search-panel) {
+  visibility: hidden;
+}
+
+.search-panel {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 4rem;
+  display: flex;
+  flex-direction: column;
+  padding: 4rem 4.8rem;
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  border: .2rem solid var(--line);
+}
+
+.search-display {
+  margin: 1.4rem 0 2.8rem;
+  padding-bottom: 1.4rem;
+  border-bottom: .2rem solid var(--line-strong);
+  font-size: 5.2rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.search-placeholder {
+  color: var(--line-strong);
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.key {
+  width: 8.4rem;
+  height: 7rem;
+  border-radius: 2rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 2.6rem;
+  font-weight: 500;
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.key.is-focused {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.key.wide {
+  width: 17.8rem;
+  font-size: var(--fs-pill);
+}
+
+.city-actions {
+  margin-top: auto;
+  padding-top: 2rem;
+  border-top: .2rem solid var(--line);
+}
+
+.city-note {
+  max-width: 110rem;
+  margin: 1.6rem 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-card-meta);
+  line-height: 1.4;
+}
+
+.search-body {
+  display: flex;
+  min-height: 0;
+}
+
+.search-keys {
+  flex: none;
+}
+
+/* LG search: Films & series, beside the keyboard */
+.lg-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 4.8rem;
+}
+
+.lg-panel .label {
+  margin-bottom: 1.2rem;
+}
+
+.lg-go {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lg-note {
+  margin: 1.2rem 0;
+  color: var(--text-muted);
+  font-size: var(--fs-card-meta);
+}
+
+.lg-list {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 25rem;
+  margin: calc(-1 * var(--ring-reach));
+  padding: var(--ring-reach);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.lg-list::-webkit-scrollbar {
+  display: none;
+}
+
+.lg-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 1.2rem 2rem;
+  border-radius: 2rem;
+  background: var(--panel);
+  text-align: left;
+  transition: box-shadow var(--dur) ease, var(--theme-fade);
+}
+
+.lg-title {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-card-title);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-meta {
+  display: block;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-card-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-results {
+  margin-top: auto;
+  padding-top: 2rem;
+  border-top: .2rem solid var(--line);
+}
+
+.search-results .section-head {
+  margin-bottom: 1.4rem;
+}
+
+/* ------------------------------------------- Hold OK: app menu and Move */
+
+.menu-backdrop {
+  position: absolute;
+  left: calc(-1 * var(--pad-x));
+  right: calc(-1 * var(--pad-x));
+  top: -20rem;
+  bottom: -10rem;
+  z-index: 5;
+  background: var(--bg);
+  opacity: .55;
+}
+
+.app-menu {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: 56rem;
+  padding: 3.2rem 3.6rem 3.6rem;
+  border: .2rem solid var(--line-strong);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+
+.app-menu-title {
+  margin: .6rem 0 2.4rem;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.menu-item {
+  height: 6.4rem;
+  padding: 0 2.6rem;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  font-size: var(--fs-button);
+  font-weight: 600;
+  text-align: left;
+  transition: box-shadow var(--dur) ease, background-color var(--dur) ease;
+}
+
+.menu-item + .menu-item {
+  margin-top: 1rem;
+}
+
+.menu-item.is-focused {
+  background: var(--panel);
+}
+
+/* The tile being moved: arrows either side */
+.row-apps .tile.is-moving::before,
+.row-apps .tile.is-moving::after {
+  position: absolute;
+  top: 50%;
+  margin-top: -1.6rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 3.2rem;
+}
+
+.row-apps .tile.is-moving::before {
+  content: '‹';
+  left: 1.2rem;
+}
+
+.row-apps .tile.is-moving::after {
+  content: '›';
+  right: 1.2rem;
+}
+
+/* ---------------------------------------------------------------- Footer */
+
+#footer {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: calc(var(--pad-bottom) - 1rem);
+  left: var(--pad-x);
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  pointer-events: none;
+}
+
+/* Hidden rather than removed, so its pixel shift stays in step with the rest */
+#footer:empty {
+  visibility: hidden;
+}
+
+
+/* ----------------------------------------------------------------- Toast */
+
+#toast {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: 12rem;
+  z-index: 8;
+  max-width: 72rem;
+  padding: 1.4rem 2.6rem;
+  border: .2rem solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-chip);
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+#toast.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Day/night: surfaces without their own transition fade with the palette */
+body,
+#stage,
+.chip,
+.tag,
+.search-panel,
+.logo {
+  transition: var(--theme-fade);
+}
+
+/* No fade while the launcher first draws (theme and settings arrive together) */
+.booting *,
+.booting *::before {
+  transition: none !important;
+}
+
+/* ------------------------------------------------------------ Motion off */
+
+/* Settings → Background motion off: <html class="no-motion"> stops the
+   floating shapes, the starbursts and the drifting sun/moon (arc and morning
+   rise), in Full and Simple. Interface transitions and the pixel shift keep
+   running. */
+html.no-motion .float-a,
+html.no-motion .float-b,
+html.no-motion .float-c,
+html.no-motion .spin,
+html.no-motion .arc {
+  -webkit-animation: none !important;
+  animation: none !important;
+}
+
+/* Clock and date off, Remote battery on: the battery stays where it was, on
+   its own (no leading dot, no gap) */
+html.hide-clock .battery::before {
+  display: none;
+}
+
+html.hide-clock .battery {
+  margin-left: 0;
+}
+
+html.hide-clock .date-line,
+html.hide-clock .simple-date-line {
+  margin-top: 0;
+}
+
+/* Show on Home switches (Settings): classes on <html> */
+html.hide-clock .clock,
+html.hide-clock .date,
+html.hide-clock .simple-time,
+html.hide-clock .simple-date,
+html.hide-clock .simple-greeting,
+html.hide-weather .chip-weather,
+html.hide-weather .simple-weather {
+  display: none !important;
+}
+
+/* An app in front, or the page hidden: <html class="is-hidden"> pauses
+   everything, the pixel shift included, until Home is visible again. */
+html.is-hidden *,
+html.is-hidden *::before,
+html.is-hidden *::after {
+  -webkit-transition: none !important;
+  transition: none !important;
+  -webkit-animation-play-state: paused !important;
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-a,
+  .float-b,
+  .float-c,
+  .spin,
+  .art .arc,
+  .simple-sky .arc,
+  html.theme-morning .art .arc,
+  html.theme-morning .simple-sky .sky-move.arc {
+    animation: none;
+  }
+}

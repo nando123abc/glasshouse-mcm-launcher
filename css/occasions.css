@@ -1,0 +1,287 @@
+/* Occasions: every holiday except Christmas (which keeps css/holiday.css), plus birthdays.
+   From the reference's css/occasions.css: the palettes are as generated from the canvas
+   designs; the layout is in design px at 1rem = 10px, fitted to this launcher's markup.
+   launcher.js picks today's occasion (js/occasions.js) and puts
+   theme-occ-<id>, occasion and occ-has-deco (or occ-chip-only) on <html>. */
+
+html.theme-occ-newyear {
+  --bg: #0B0E1C; --surface: #141A2E; --line: #252D48; --line-strong: #3A4466; --panel: #1D2540;
+  --text: #F5EFE0; --text-muted: #AEB4C8; --on-accent: #0B0E1C;
+  --accent: #E8C15A; --accent-2: #C9534A; --accent-3: #4F6BD8; --accent-4: #C9CCD8; --accent-deep: #8C6A1E; --paper: #F3E6C4;
+  --on-accent-2: #0B0E1C; --on-accent-3: #F5EFE0; --on-accent-4: #0B0E1C;
+  --warn-bg: #351D26; --warn-line: #C9534A;
+  --art-ground: #1E202C;
+  --amb-blob-1: #141A2E; --amb-blob-2: #151B36; --amb-arch: #1B1E2A; --amb-ring: #191C28;
+  --amb-star: #292B35; --amb-star-2: #252D48; --amb-dot: #252D48;
+  --papel-hole: #0B0E1C;
+}
+html.theme-occ-valentine {
+  --bg: #1A0E14; --surface: #26141D; --line: #3D2230; --line-strong: #5A3346; --panel: #33192A;
+  --text: #FBEDEF; --text-muted: #D2B3BE; --on-accent: #1A0E14;
+  --accent: #F2A0B5; --accent-2: #D2304B; --accent-3: #8C2E5A; --accent-4: #F6C9D3; --accent-deep: #8E1C30; --paper: #F8DDE2;
+  --on-accent-2: #FBEDEF; --on-accent-3: #FBEDEF; --on-accent-4: #1A0E14;
+  --warn-bg: #421520; --warn-line: #D2304B;
+  --art-ground: #2C2026;
+  --amb-blob-1: #26141D; --amb-blob-2: #2A121E; --amb-arch: #2A1E23; --amb-ring: #281B21;
+  --amb-star: #372B30; --amb-star-2: #3D2230; --amb-dot: #3D2230;
+  --papel-hole: #1A0E14;
+}
+html.theme-occ-stpatricks {
+  --bg: #0C150F; --surface: #13211A; --line: #213729; --line-strong: #34503F; --panel: #1A2E22;
+  --text: #F1F2E4; --text-muted: #B9C6AE; --on-accent: #0C150F;
+  --accent: #E3B23C; --accent-2: #2E9E4F; --accent-3: #1D6B3A; --accent-4: #A6D36B; --accent-deep: #145A2E; --paper: #EAF0D6;
+  --on-accent-2: #0C150F; --on-accent-3: #F1F2E4; --on-accent-4: #0C150F;
+  --warn-bg: #13331D; --warn-line: #2E9E4F;
+  --art-ground: #1E2720;
+  --amb-blob-1: #13211A; --amb-blob-2: #0E2115; --amb-arch: #1C241E; --amb-ring: #1A221C;
+  --amb-star: #2A322B; --amb-star-2: #213729; --amb-dot: #213729;
+  --papel-hole: #0C150F;
+}
+html.theme-occ-easter {
+  --bg: #14121C; --surface: #1E1B2A; --line: #312C42; --line-strong: #484060; --panel: #29243A;
+  --text: #F6F1E7; --text-muted: #C6BFD4; --on-accent: #14121C;
+  --accent: #F2D46B; --accent-2: #B69CE0; --accent-3: #8FD1B5; --accent-4: #F4A9C0; --accent-deep: #7E68B0; --paper: #F7F0DA;
+  --on-accent-2: #14121C; --on-accent-3: #14121C; --on-accent-4: #14121C;
+  --warn-bg: #383047; --warn-line: #B69CE0;
+  --art-ground: #26242C;
+  --amb-blob-1: #1E1B2A; --amb-blob-2: #252D31; --amb-arch: #24222A; --amb-ring: #221F28;
+  --amb-star: #312F36; --amb-star-2: #312C42; --amb-dot: #312C42;
+  --papel-hole: #14121C;
+}
+html.theme-occ-july4 {
+  --bg: #0B1020; --surface: #131B33; --line: #24304F; --line-strong: #3A4970; --panel: #1B2544;
+  --text: #F6F2E8; --text-muted: #B4BCD2; --on-accent: #0B1020;
+  --accent: #F1C453; --accent-2: #D7392F; --accent-3: #3D63C9; --accent-4: #9FB8E6; --accent-deep: #8E1F1A; --paper: #F2ECDD;
+  --on-accent-2: #F6F2E8; --on-accent-3: #F6F2E8; --on-accent-4: #0B1020;
+  --warn-bg: #381923; --warn-line: #D7392F;
+  --art-ground: #1E2230;
+  --amb-blob-1: #131B33; --amb-blob-2: #121C38; --amb-arch: #1B202E; --amb-ring: #191E2C;
+  --amb-star: #2A2D3A; --amb-star-2: #24304F; --amb-dot: #24304F;
+  --papel-hole: #0B1020;
+}
+html.theme-occ-halloween {
+  --bg: #0F0B12; --surface: #1A1320; --line: #2C2135; --line-strong: #45344F; --panel: #241A2B;
+  --text: #F4EAD8; --text-muted: #BFB0C4; --on-accent: #0F0B12;
+  --accent: #F08A24; --accent-2: #7A3FB0; --accent-3: #3E8E4E; --accent-4: #F4C542; --accent-deep: #4A2370; --paper: #F0E2C8;
+  --on-accent-2: #F4EAD8; --on-accent-3: #0F0B12; --on-accent-4: #0F0B12;
+  --warn-bg: #271635; --warn-line: #7A3FB0;
+  --art-ground: #211D22;
+  --amb-blob-1: #1A1320; --amb-blob-2: #161D1A; --amb-arch: #1F1B20; --amb-ring: #1D181E;
+  --amb-star: #2D282C; --amb-star-2: #2C2135; --amb-dot: #2C2135;
+  --papel-hole: #0F0B12;
+}
+html.theme-occ-thanksgiving {
+  --bg: #15100C; --surface: #211812; --line: #36291E; --line-strong: #52402F; --panel: #2E2117;
+  --text: #F6EAD6; --text-muted: #CBB79A; --on-accent: #15100C;
+  --accent: #E0A23A; --accent-2: #B5492A; --accent-3: #6E7B34; --accent-4: #D98C3F; --accent-deep: #7E2F1B; --paper: #F1E0C2;
+  --on-accent-2: #F6EAD6; --on-accent-3: #15100C; --on-accent-4: #15100C;
+  --warn-bg: #381D13; --warn-line: #B5492A;
+  --art-ground: #27211C;
+  --amb-blob-1: #211812; --amb-blob-2: #211F12; --amb-arch: #251F1A; --amb-ring: #221D18;
+  --amb-star: #322C26; --amb-star-2: #36291E; --amb-dot: #36291E;
+  --papel-hole: #15100C;
+}
+html.theme-occ-birthday {
+  --bg: #120F1A; --surface: #1C1828; --line: #2E2840; --line-strong: #463E5E; --panel: #262038;
+  --text: #FBF3E6; --text-muted: #C9C0D6; --on-accent: #120F1A;
+  --accent: #F5C04A; --accent-2: #EE5D7A; --accent-3: #3FB8B0; --accent-4: #9C7BE8; --accent-deep: #B03752; --paper: #F7EEDB;
+  --on-accent-2: #120F1A; --on-accent-3: #120F1A; --on-accent-4: #120F1A;
+  --warn-bg: #42202F; --warn-line: #EE5D7A;
+  --art-ground: #25212A;
+  --amb-blob-1: #1C1828; --amb-blob-2: #18272F; --amb-arch: #221F28; --amb-ring: #201D26;
+  --amb-star: #302D35; --amb-star-2: #2E2840; --amb-dot: #2E2840;
+  --papel-hole: #120F1A;
+}
+
+/* ---------- Visibility ---------- */
+.occ-only { display: none; }
+html.occasion .occ-only { display: block; }
+/* The countdown chip (holiday-only, for Christmas) also carries the occasion's text */
+html.occasion #countdown,
+html.occ-chip-only #countdown { display: flex !important; }
+#countdown .occ-icon { display: none; }
+html.occasion #countdown .occ-icon,
+html.occ-chip-only #countdown .occ-icon { display: block; }
+html.occasion #countdown > svg:not(.occ-icon),
+html.occ-chip-only #countdown > svg:not(.occ-icon) { display: none; }
+/* It takes the counts chip's place, as at Christmas; the occasion icon replaces the logo */
+html.occasion .chip-counts,
+html.occ-chip-only .chip-counts,
+html.occasion .logo,
+html.occasion .wreath { display: none !important; }
+html.occasion .occ-logo { display: flex; }
+/* The occasion artwork replaces the sun, moon and hills */
+html.occasion .art > *:not(.occ-art) { display: none; }
+html.occasion .simple-sky > *:not(.occ-big) { display: none; }
+html.occasion .sun-only,
+html.occasion .night-only,
+html.occasion .morning-only { display: none; }
+
+/* ---------- Containers ---------- */
+.occ-logo { display: none; flex: none; width: 5.2rem; height: 5.2rem; border-radius: 50%; background: var(--accent); -webkit-box-align: center; align-items: center; -webkit-box-pack: center; justify-content: center; }
+.occ-logo svg { display: block; width: 3rem; height: 3rem; }
+.occ-logo path { fill: var(--bg); }
+.chip-countdown .occ-icon { flex: none; width: 2.2rem; height: 2.2rem; }
+.chip-countdown .occ-icon path { fill: currentColor; stroke: none; }
+.art .occ-art { position: absolute; left: 14.4rem; top: 0; width: 64rem; height: 60rem; -webkit-transform: scale(.55); transform: scale(.55); -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+.simple-sky .occ-big { position: absolute; left: 0; top: 3rem; width: 64rem; height: 60rem; }
+/* The artwork was drawn with the browser's default sizing (content-box), which
+   styles.css changes to border-box; its own border-box pieces say so inline. */
+.occ-art *, .occ-big *, .occ-layer *, .occ-deco * { -webkit-box-sizing: content-box; box-sizing: content-box; }
+/* Same box as #holiday and #ambient (the 1920×1080 canvas), behind the UI */
+#occasion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  margin: calc(var(--canvas-h) / -2) 0 0 calc(var(--canvas-w) / -2);
+  pointer-events: none;
+}
+.occ-layer { position: absolute; left: 0; top: 0; width: 192rem; height: 108rem; overflow: hidden; pointer-events: none; }
+.occ-deco { position: absolute; left: 0; top: 0; width: 192rem; height: 17rem; pointer-events: none; }
+
+/* ---------- Make room for the top decoration (same as Christmas, css/holiday.css) ---------- */
+html.occ-has-deco {
+  --pad-top: 11.2rem;
+  --stack-gap: 2.4rem;
+  --hero-h: 33rem;
+  --card-h: 13.2rem;
+  --fs-hero-title: 6.4rem;
+}
+html.occ-has-deco.density-compact {
+  --card-h: 11.6rem;
+  --stack-gap: 2rem;
+}
+html.occ-has-deco.layout-simple .simple-view {
+  margin-top: 1rem;
+}
+
+/* ---------- Motion: transform/opacity only, paused with everything else while an
+   app is in front (html.is-hidden). Particles move smoothly, like the snow; sway,
+   twinkle, spin, bob and burst step about every 0.5 s, like the Christmas garland. ---------- */
+@-webkit-keyframes thFall { 0% { -webkit-transform: translate(0, -6rem) rotate(0deg); } 100% { -webkit-transform: translate(6rem, 116rem) rotate(300deg); } }
+@keyframes         thFall { 0% { transform: translate(0, -6rem) rotate(0deg); }         100% { transform: translate(6rem, 116rem) rotate(300deg); } }
+@-webkit-keyframes thFly { 0% { -webkit-transform: translate(0, 0); } 25% { -webkit-transform: translate(52rem, -4rem); } 50% { -webkit-transform: translate(104rem, 2rem); } 75% { -webkit-transform: translate(156rem, -3rem); } 100% { -webkit-transform: translate(216rem, 0); } }
+@keyframes         thFly { 0% { transform: translate(0, 0); }         25% { transform: translate(52rem, -4rem); }         50% { transform: translate(104rem, 2rem); }         75% { transform: translate(156rem, -3rem); }         100% { transform: translate(216rem, 0); } }
+@-webkit-keyframes thRise { 0% { -webkit-transform: translate(0, 0); } 100% { -webkit-transform: translate(-4rem, -120rem); } }
+@keyframes         thRise { 0% { transform: translate(0, 0); }         100% { transform: translate(-4rem, -120rem); } }
+@-webkit-keyframes thSway { 0%, 100% { -webkit-transform: rotate(-4deg); } 50% { -webkit-transform: rotate(4deg); } }
+@keyframes         thSway { 0%, 100% { transform: rotate(-4deg); }         50% { transform: rotate(4deg); } }
+@-webkit-keyframes thTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+@keyframes         thTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+@-webkit-keyframes thSpin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes         thSpin { from { transform: rotate(0deg); }         to { transform: rotate(360deg); } }
+@-webkit-keyframes thBob { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-1.4rem); } }
+@keyframes         thBob { 0%, 100% { transform: translateY(0); }         50% { transform: translateY(-1.4rem); } }
+@-webkit-keyframes thFirework {
+  0% { -webkit-transform: scale(.08); opacity: 0; } 6% { opacity: 1; } 22% { -webkit-transform: scale(1); opacity: 1; }
+  55% { -webkit-transform: scale(1.08) translateY(1rem); opacity: .85; } 75% { -webkit-transform: scale(1.12) translateY(2.2rem); opacity: 0; }
+  100% { -webkit-transform: scale(1.12) translateY(2.2rem); opacity: 0; } }
+@keyframes thFirework {
+  0% { transform: scale(.08); opacity: 0; } 6% { opacity: 1; } 22% { transform: scale(1); opacity: 1; }
+  55% { transform: scale(1.08) translateY(1rem); opacity: .85; } 75% { transform: scale(1.12) translateY(2.2rem); opacity: 0; }
+  100% { transform: scale(1.12) translateY(2.2rem); opacity: 0; } }
+@-webkit-keyframes thBurst { 0%, 100% { -webkit-transform: scale(.92); opacity: .75; } 50% { -webkit-transform: scale(1.06); opacity: 1; } }
+@keyframes         thBurst { 0%, 100% { transform: scale(.92); opacity: .75; }         50% { transform: scale(1.06); opacity: 1; } }
+
+/* The artwork sets each element's duration and delay inline; these are the defaults */
+.th-fall     { -webkit-animation: thFall 30s linear infinite;          animation: thFall 30s linear infinite; }
+.th-fly      { -webkit-animation: thFly 40s linear infinite;           animation: thFly 40s linear infinite; }
+.th-rise     { -webkit-animation: thRise 34s linear infinite;          animation: thRise 34s linear infinite; }
+.th-firework { -webkit-animation: thFirework 7s ease-out infinite;     animation: thFirework 7s ease-out infinite; opacity: 0; }
+.th-sway     { -webkit-animation: thSway 7s steps(14) infinite;        animation: thSway 7s steps(14) infinite; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+.th-tw       { -webkit-animation: thTwinkle 3.5s steps(7) infinite;    animation: thTwinkle 3.5s steps(7) infinite; }
+.th-spin     { -webkit-animation: thSpin 120s steps(240) infinite;     animation: thSpin 120s steps(240) infinite; }
+.th-bob      { -webkit-animation: thBob 9s steps(18) infinite;         animation: thBob 9s steps(18) infinite; }
+.th-burst    { -webkit-animation: thBurst 6s steps(12) infinite;       animation: thBurst 6s steps(12) infinite; }
+
+/* Settings → Background motion off: no particles; swaying, twinkling, spinning,
+   bobbing and bursting stop. The pixel shift keeps running. */
+html.no-motion .occ-layer { display: none; }
+html.no-motion .th-sway,
+html.no-motion .th-tw,
+html.no-motion .th-spin,
+html.no-motion .th-bob,
+html.no-motion .th-burst {
+  -webkit-animation: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-fall, .th-fly, .th-rise, .th-sway, .th-tw, .th-spin, .th-bob, .th-burst, .th-firework {
+    -webkit-animation: none;
+    animation: none;
+  }
+}
+
+/* ---------- Settings: swatches for Occasions and Birthdays (fixed colours, whatever palette is on) ---------- */
+html {
+  --sw-occ-1: #F2A0B5;   /* Valentine pink */
+  --sw-occ-2: #2E9E4F;   /* St. Patrick green */
+  --sw-occ-3: #F08A24;   /* Halloween orange */
+  --sw-bd-1:  #F5C04A;
+  --sw-bd-2:  #EE5D7A;
+  --sw-bd-3:  #3FB8B0;
+}
+.sw-occasions i:nth-child(1) { background: var(--sw-occ-1); }
+.sw-occasions i:nth-child(2) { background: var(--sw-occ-2); }
+.sw-occasions i:nth-child(3) { background: var(--sw-occ-3); }
+.sw-birthday i:nth-child(1)  { background: var(--sw-bd-1); }
+.sw-birthday i:nth-child(2)  { background: var(--sw-bd-2); }
+.sw-birthday i:nth-child(3)  { background: var(--sw-bd-3); }
+
+/* ---------- Settings → Birthdays (design/Hol-Birthday-Settings.dc.html) ---------- */
+.bd-head { display: flex; align-items: center; margin-bottom: 4.4rem; }
+.bd-icon { display: flex; flex: none; align-items: center; justify-content: center; width: 5.6rem; height: 5.6rem; margin-right: 2.4rem; border-radius: 50%; background: var(--accent); }
+.bd-icon svg { display: block; width: 3.2rem; height: 3.2rem; }
+.bd-icon path { fill: var(--bg); }
+.bd-titles { display: flex; flex-direction: column; }
+.bd-titles .label { margin-bottom: .2rem; }
+.bd-titles .screen-title { margin: 0; font-size: 4.8rem; }
+.bd-back { margin-left: auto; color: var(--text-muted); font-size: 2rem; }
+.bd-cols { display: flex; align-items: flex-start; }
+.bd-saved { flex: 1 1 0; min-width: 0; }
+.bd-form { flex: none; width: 72rem; margin-left: 7.2rem; }
+.bd-saved > .label,
+.bd-form > .label { display: block; margin-bottom: 1.8rem; }
+
+.bd-list { border: .2rem solid var(--line); border-radius: 3.2rem; background: var(--surface); }
+.bd-row { display: flex; align-items: center; padding: 2.2rem 2.8rem; border-bottom: .2rem solid var(--line); }
+.bd-row:last-child { border-bottom: none; }
+.bd-row:first-child { border-radius: 3rem 3rem 0 0; }
+.bd-row:last-child { border-radius: 0 0 3rem 3rem; }
+.bd-row:only-child { border-radius: 3rem; }
+.bd-row.is-editing { background: var(--panel); }
+.bd-empty { color: var(--text-muted); font-size: 2rem; }
+.bd-avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 5.6rem; height: 5.6rem; margin-right: 2.2rem; border-radius: 50%; color: var(--bg); font-size: 2.6rem; font-weight: 700; }
+.bd-row .switch-text { margin-right: 1.2rem; }
+.bd-row .option-desc { font-size: 1.9rem; }
+.bd-row .quiet-button { height: 5.2rem; margin-left: 1.2rem; border-color: var(--line-strong); color: var(--text); font-size: 1.9rem; }
+.bd-row .bd-remove { min-width: 5.2rem; padding: 0 1.6rem; color: var(--text-muted); font-size: 2.4rem; }
+.bd-row .bd-remove.is-focused { color: var(--text); }
+
+.bd-card { display: flex; flex-direction: column; padding: 3.2rem; border: .2rem solid var(--line); border-radius: 3.2rem; background: var(--surface); }
+.bd-field-label { display: block; margin-bottom: 1rem; color: var(--text-muted); font-size: 2rem; }
+.bd-card > .bd-date,
+.bd-card > .bd-field-label:not(:first-child),
+.bd-card > .switch-panel + .switch-panel,
+.bd-card > .hero-actions { margin-top: 2.4rem; }
+.bd-input { display: block; width: 100%; height: 6.4rem; padding: 0 2.2rem; border: .2rem solid var(--line-strong); border-radius: 1.8rem; background: var(--bg); color: var(--text); font-size: 2.2rem; text-align: left; }
+.bd-input.is-focused { border-color: var(--text); }
+.bd-date { display: flex; }
+.bd-date-part { display: block; }
+.bd-month { flex: 1 1 0; min-width: 0; }
+.bd-day { flex: none; width: 26rem; margin-left: 1.8rem; }
+.bd-stepper { display: flex; align-items: center; height: 6.4rem; padding: 0 .6rem; border: .2rem solid var(--line-strong); border-radius: 1.8rem; background: var(--bg); }
+.bd-stepper .bd-step { min-width: 5rem; height: 5rem; padding: 0; border-color: transparent; color: var(--text); font-size: 2.8rem; line-height: 1; }
+.bd-value { flex: 1 1 0; font-size: 2.2rem; text-align: center; }
+.bd-card .switch-row { padding: 2rem 2.6rem; }
+.bd-card .option-name { font-size: 2.2rem; font-weight: 500; }
+.bd-radio { position: relative; flex: none; width: 2.8rem; height: 2.8rem; margin-right: 1.8rem; border: .3rem solid var(--line-strong); border-radius: 50%; }
+.bd-radio.is-on { border-color: var(--accent); }
+.bd-radio.is-on::after { content: ''; position: absolute; left: .4rem; top: .4rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--accent); }
+.bd-form .settings-note { margin-top: 1.8rem; }
+/* Save (and Cancel when editing) fill the card's width, as in the design, so Down lands on Save */
+.bd-card .hero-actions { display: flex; }
+.bd-card .hero-actions .btn { flex: 1 1 0; justify-content: center; }
