@@ -34,7 +34,7 @@ Plain HTML, CSS and ES5 JavaScript. No frameworks, no build step, no runtime dow
 - **Two layouts.** *Full*: a hero that follows the focused app, an Apps row, a Recommended row and an Inputs strip. *Simple*: a big clock, date and weather, with connected devices and apps along the bottom.
 - **Three palettes for the time of day**: morning (peach, coral, seafoam, lilac), afternoon (mustard, burnt orange, teal, olive) and night (powder blue, cobalt, periwinkle). They can follow sunrise and sunset once a weather location is set.
 - **Holiday and birthday themes**: Christmas plus seven other holidays, each with its own palette, artwork, top decoration, falling particles, greeting and countdown chip. Saved birthdays get a full birthday screen or just a greeting.
-- **Connected devices** (Simple layout): plugged-in HDMI devices come first in the bottom row. A *pinned* device (say, a games console) is focused whenever Home opens, so one OK press switches to it.
+- **Connected devices** (Simple layout): plugged-in HDMI devices share the bottom row with your apps, devices first or apps first, your choice. With devices first, a *pinned* device (say, a games console) is focused whenever Home opens, so one OK press switches to it.
 - **Recommended from your apps**: where webOS allows it, the titles streaming apps put on LG's Home (Continue watching and so on), with artwork. Otherwise, suggestions based on what you usually open next.
 - **Remote-first**: spatial navigation with the arrow keys, Magic Remote pointer hover, hold OK on an app to move it, favorite it or hide it from Home. On-screen keyboard for search and text entry.
 - **Weather** from [Open-Meteo](https://open-meteo.com) (free, no API key), with an hourly forecast in Simple layout.
@@ -55,11 +55,17 @@ With the palette on *Auto*, Home switches palette through the day: Morning from 
 
 ### Simple layout
 
-A big clock and date (and weather when a location is set), with a large drifting sun or moon. Connected HDMI devices sit at the start of the bottom row; the pinned one gets the large tile and is focused when Home opens.
+A big clock and date (and weather when a location is set), with a large drifting sun or moon. Connected HDMI devices and your apps share the bottom row, with a divider between them.
 
-| Afternoon | Night |
+| Morning | Afternoon | Night |
+|---|---|---|
+| ![Simple layout, morning](screenshots/simple-morning.jpg) | ![Simple layout, afternoon](screenshots/simple-afternoon.jpg) | ![Simple layout, night](screenshots/simple-night.jpg) |
+
+**Devices first or apps first.** By default the devices come first, the *pinned* device gets the large tile, and Home opens on it, so one OK press switches to your console. Choose **Settings → More settings → Simple layout order → Apps, then devices** to put your apps first instead. Home then opens on your last-used app, and the devices follow the apps (the pinned one still leads them).
+
+| Apps first: Home opens on your apps | Further along the same row: the devices |
 |---|---|
-| ![Simple layout, afternoon](screenshots/simple-afternoon.jpg) | ![Simple layout, night](screenshots/simple-night.jpg) |
+| ![Simple layout with apps first](screenshots/simple-apps-first.jpg) | ![Simple layout with apps first, scrolled to the devices](screenshots/simple-apps-first-end.jpg) |
 
 ### Holidays
 
@@ -84,7 +90,7 @@ On a saved birthday, Home switches to the birthday theme for the day ("Happy bir
 |---|---|
 | ![Birthday theme, Full layout](screenshots/birthday-full.jpg) | ![Birthday theme, Simple layout](screenshots/birthday-simple.jpg) |
 
-Birthdays are managed in **Settings → Birthdays**: a saved list with Edit and Remove, and a form for the name (on-screen keyboard), month and day, *theme all day* or *greeting only*, and the countdown.
+Birthdays are managed in **Settings → Birthdays**: a saved list with Edit and Remove, and a form for the name (on-screen keyboard), month and day, *theme all day* or *greeting only*, and the countdown. **‹ Back to Settings** (top right) or the remote's Back returns to Settings, and saves a birthday you've started.
 
 ![Settings → Birthdays](screenshots/birthdays.jpg)
 
@@ -96,7 +102,7 @@ Layout cards, palette rows and the *Show on Home* switches, after the design moc
 |---|---|
 | ![Settings](screenshots/settings.jpg) | ![Holidays and birthdays settings](screenshots/settings-occasions.jpg) |
 
-Under **More settings** there are the Home rows, pinned device, input visibility, weather location and units, the sunrise/sunset palette, remote battery, Recommended options, density, one switch per holiday, and **Preview a date** (see [Testing](#testing-other-dates)).
+Under **More settings** there are the Home rows, pinned device, Simple layout order (devices or apps first), input visibility, weather location and units, the sunrise/sunset palette, remote battery, Recommended options, density, one switch per holiday, and **Preview a date** (see [Testing](#testing-other-dates)).
 
 ---
 

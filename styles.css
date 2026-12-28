@@ -1219,6 +1219,12 @@ html.layout-simple .devices-divider {
   transition: var(--theme-fade);
 }
 
+/* Apps first (Settings → Simple layout order): the Apps row now pulls the
+   divider left by the ring reach, so the extra space goes on its left */
+html.layout-simple .bottom-row.apps-first .devices-divider {
+  margin: 0 2.8rem 3.2rem calc(2.8rem + var(--ring-reach));
+}
+
 /* Same height as the Apps row's tiles, so both groups' tiles share a centre line */
 .devices {
   display: flex;

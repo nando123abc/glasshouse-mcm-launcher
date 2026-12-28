@@ -93,6 +93,7 @@
     showCounts: true,
     showBattery: true,        /* Show on Home → Remote battery: on/off */
     showDevices: true,        /* Show on Home → Connected devices (Simple layout's bottom row) */
+    simpleOrder: 'devices',   /* Simple layout's bottom row: 'devices' first, or 'apps' first */
     pinnedDevice: '',         /* the pinned device's title ('' = none). Kept by name, never by id:
                                  Glasshouse ids can change when a device renames itself over HDMI-CEC. */
     followSun: true,          /* Auto palette: Morning from sunrise, Night from sunset (needs a weather location) */
@@ -249,6 +250,9 @@
     }
     if (['media', 'default'].indexOf(result.cardArt) < 0) {
       result.cardArt = defaults.cardArt;
+    }
+    if (['devices', 'apps'].indexOf(result.simpleOrder) < 0) {
+      result.simpleOrder = defaults.simpleOrder;
     }
     if (['full', 'simple'].indexOf(result.layout) < 0) {
       result.layout = defaults.layout;
@@ -739,6 +743,11 @@
     return state.settings.layout === 'simple' && state.settings.showDevices;
   }
 
+  /* Settings → Simple layout order: apps before the connected devices */
+  function appsFirst() {
+    return state.settings.simpleOrder === 'apps';
+  }
+
   /* The pinned device first, then the rest in catalogue order. */
   function homeDevices() {
     var pinned = pinnedDevice();
@@ -765,7 +774,8 @@
   /* Where focus lands when Home opens in Simple layout: the pinned device if
      it's connected, otherwise the last-used app (or the hero app). */
   function simpleHomeFocusKey() {
-    var pinned = devicesShown() ? pinnedDevice() : null;
+    /* Apps first: Home opens on the apps (the pinned device still leads the Devices group) */
+    var pinned = devicesShown() && !appsFirst() ? pinnedDevice() : null;
     if (pinned) {
       return 'Apps:input:' + pinned.id;
     }
@@ -2594,35 +2604,44 @@
       var i;
       html += '<section class="section" data-section="Apps">' +
         sectionHead('Apps', shown.length ? shown.length + ' of ' + apps.length + ' shown' : '');
-      /* Simple layout: connected devices, a divider, then the apps, as one row. */
+      /* Simple layout: connected devices and the apps as one row, with a divider
+         between them: devices first, or apps first (Settings → Simple layout order). */
       var devices = devicesShown() ? homeDevices() : [];
       var pinned = devices.length ? pinnedDevice() : null;
+      var deviceGroup = '';
+      var appsHtml = '';
       if (devices.length) {
-        html += '<div class="bottom-row"><div class="devices-group"><span class="label">Devices</span><div class="devices">';
+        deviceGroup = '<div class="devices-group"><span class="label">Devices</span><div class="devices">';
         for (i = 0; i < devices.length; i += 1) {
-          html += deviceTileMarkup(devices[i], devices[i] === pinned);
+          deviceGroup += deviceTileMarkup(devices[i], devices[i] === pinned);
         }
-        html += '</div></div><div class="devices-divider" aria-hidden="true"></div><div class="apps-group"><span class="label">Apps</span>';
+        deviceGroup += '</div></div>';
       }
       if (!shown.length && !more) {
-        html += '<div class="empty-state">No applications to show.</div>';
+        appsHtml += '<div class="empty-state">No applications to show.</div>';
       } else {
-        html += '<div class="row row-apps">';
+        appsHtml += '<div class="row row-apps">';
         for (i = 0; i < shown.length; i += 1) {
-          html += state.moveId === String(shown[i].id) ? appTileMarkup(shown[i]).replace('class="tile ', 'class="tile is-moving ') : appTileMarkup(shown[i]);
+          appsHtml += state.moveId === String(shown[i].id) ? appTileMarkup(shown[i]).replace('class="tile ', 'class="tile is-moving ') : appTileMarkup(shown[i]);
         }
         if (more > 0) {
-          html += '<button class="tile tile-more" data-focusable="1" data-view="apps" aria-label="More apps, ' + more +
+          appsHtml += '<button class="tile tile-more" data-focusable="1" data-view="apps" aria-label="More apps, ' + more +
             ' apps"><span class="mini-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>More · ' + more + '</button>';
         }
         /* Simple has no menu bar, so Search and Settings sit at the end of the row
            (hidden in Full, where the menu has them). */
-        html += '<button class="tile tile-more tile-tool" data-focusable="1" data-action="open-search" aria-label="Search">' + ICON_SEARCH + 'Search</button>' +
+        appsHtml += '<button class="tile tile-more tile-tool" data-focusable="1" data-action="open-search" aria-label="Search">' + ICON_SEARCH + 'Search</button>' +
           '<button class="tile tile-more tile-tool" data-focusable="1" data-view="settings" aria-label="Settings">' + ICON_SETTINGS + 'Settings</button>';
-        html += '</div>';
+        appsHtml += '</div>';
       }
       if (devices.length) {
-        html += '</div></div>';
+        var appsGroup = '<div class="apps-group"><span class="label">Apps</span>' + appsHtml + '</div>';
+        var divider = '<div class="devices-divider" aria-hidden="true"></div>';
+        html += appsFirst() ?
+          '<div class="bottom-row apps-first">' + appsGroup + divider + deviceGroup + '</div>' :
+          '<div class="bottom-row">' + deviceGroup + divider + appsGroup + '</div>';
+      } else {
+        html += appsHtml;
       }
       html += '</section>';
     }
@@ -2822,7 +2841,7 @@
     ];
     var place = s.weatherPlace;
     var toggles = [
-      ['showDevices', 'Connected devices', 'Simple layout: plugged-in HDMI devices before the apps. ' + pinnedText()],
+      ['showDevices', 'Connected devices', 'Simple layout: plugged-in HDMI devices beside the apps (order under More settings). ' + pinnedText()],
       ['showClock', 'Clock and date', 'The clock and date on Home'],
       ['clock24', '24-hour clock', s.clock24 ? 'Shows 15:20. Off: 12-hour time, 3:20 PM' : 'Off: 12-hour time, 3:20 PM. On: 15:20'],
       ['showCounts', 'App and input count', 'The chip at the top right with how many apps, inputs and channels you have'],
@@ -3057,7 +3076,8 @@
     var html = '<div class="screen-scroll birthdays"><div class="bd-head">' +
       '<span class="bd-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + icon + '"></path></svg></span>' +
       '<span class="bd-titles"><span class="label">Home settings</span><h1 class="screen-title">Birthdays</h1></span>' +
-      '<span class="bd-back">Back · Save and close</span></div><div class="bd-cols"><div class="bd-saved">' +
+      '<button class="btn btn-secondary bd-back" data-focusable="1" data-action="bd-close">‹ Back to Settings</button></div>' +
+      '<div class="bd-cols"><div class="bd-saved">' +
       '<span class="label">Saved birthdays</span>';
     var i;
     var b;
@@ -3093,7 +3113,7 @@
       '<span class="switch-state">' + onOff(d.countdown) + '</span>' + switchTrack(d.countdown) + '</button></div>' +
       '<div class="hero-actions"><button class="btn btn-primary" data-focusable="1" data-action="bd-save">' + (d.index >= 0 ? 'Save changes' : 'Save birthday') + '</button>' +
       (d.index >= 0 ? '<button class="btn btn-secondary" data-focusable="1" data-action="bd-cancel">Cancel</button>' : '') + '</div></div>' +
-      '<p class="settings-note">Type the name with the on-screen keyboard.</p></div></div></div>';
+      '<p class="settings-note">Type the name with the on-screen keyboard. Going back to Settings (the button at the top, or Back on the remote) also saves a birthday you’ve started.</p></div></div></div>';
     return html;
   }
 
@@ -3144,6 +3164,10 @@
     var list = state.settings.birthdays;
     var index = parseInt(id, 10);
     var entry;
+    if (action === 'bd-close') {
+      closeBirthdays();
+      return;
+    }
     if (action !== 'bd-remove') {
       state.birthdayRemove = -1;
     }
@@ -3254,6 +3278,10 @@
     html += settingRow('Pinned device', 'Simple layout: shown first among Connected devices and focused whenever Home opens, so one OK switches to it. ' +
       'Choose from the devices plugged in now. When it isn’t connected, Home focuses your last-used app.', 'cycle-pinnedDevice',
       s.pinnedDevice ? s.pinnedDevice + (pinnedDevice() ? '' : ' · not connected') : 'None');
+    html += settingRow('Simple layout order', 'The bottom row of the Simple layout: connected devices, then your apps, or the other way round. ' +
+      (appsFirst() ? 'With apps first, Home opens on your last-used app; the pinned device still leads the Devices group.' :
+        'With devices first, Home opens on the pinned device when it’s connected.'), 'cycle-simpleOrder',
+      appsFirst() ? 'Apps, then devices' : 'Devices, then apps');
     html += settingRow('Show hidden inputs', 'Include sources hidden by Glasshouse; unused sources also require the setting below.', 'toggle-showHiddenInputs', s.showHiddenInputs, true);
     html += settingRow('Show unused inputs', 'Include unused sources; Glasshouse-hidden sources also require the setting above.', 'toggle-showUnusedInputs', s.showUnusedInputs, true);
     var sun = s.sunTimes;
@@ -4076,7 +4104,10 @@
     } else if (action === 'open-birthdays') {
       state.birthdayDraft = newBirthdayDraft();
       state.birthdayRemove = -1;
-      setView('birthdays');
+      state.overlay = '';
+      state.view = 'birthdays';
+      state.currentFocus = 'action:bd-name:null:null';   /* start on the form, not the Back button */
+      render();
       return;
     } else if (action === 'cycle-occasions') {
       state.settings.occasions = state.settings.occasions === 'off' ? 'auto' : 'off';
@@ -4158,6 +4189,8 @@
       var at = choices.indexOf(state.settings.pinnedDevice);
       /* A pinned device that's unplugged isn't in the list: move on to the first one that is. */
       state.settings.pinnedDevice = choices[at < 0 ? Math.min(1, choices.length - 1) : (at + 1) % choices.length];
+    } else if (action === 'cycle-simpleOrder') {
+      state.settings.simpleOrder = appsFirst() ? 'devices' : 'apps';
     } else if (action === 'cycle-holiday') {
       state.settings.holiday = cycle(HOLIDAY_MODES, state.settings.holiday);
       applyTheme();

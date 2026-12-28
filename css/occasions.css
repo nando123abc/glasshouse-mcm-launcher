@@ -239,7 +239,7 @@ html {
 .bd-titles { display: flex; flex-direction: column; }
 .bd-titles .label { margin-bottom: .2rem; }
 .bd-titles .screen-title { margin: 0; font-size: 4.8rem; }
-.bd-back { margin-left: auto; color: var(--text-muted); font-size: 2rem; }
+.bd-back { flex: none; margin-left: auto; }
 .bd-cols { display: flex; align-items: flex-start; }
 .bd-saved { flex: 1 1 0; min-width: 0; }
 .bd-form { flex: none; width: 72rem; margin-left: 7.2rem; }
