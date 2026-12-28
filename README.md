@@ -71,28 +71,18 @@ A big clock and date (and weather when a location is set), with a large drifting
 
 Each holiday brings its own palette, a scene in place of the sun or moon, a decoration across the top, falling or floating particles, a greeting and a countdown chip. The layout moves down a little to make room for the decoration.
 
-**In motion** (Full layout hero, real speed):
-
-| | | |
-|---|---|---|
-| ![Christmas, animated](screenshots/motion-christmas.gif)<br>Christmas | ![New Year, animated](screenshots/motion-newyear.gif)<br>New Year | ![Valentine’s Day, animated](screenshots/motion-valentine.gif)<br>Valentine’s Day |
-| ![St. Patrick’s Day, animated](screenshots/motion-stpatricks.gif)<br>St. Patrick’s Day | ![Easter, animated](screenshots/motion-easter.gif)<br>Easter | ![Independence Day, animated](screenshots/motion-july4.gif)<br>Independence Day |
-| ![Halloween, animated](screenshots/motion-halloween.gif)<br>Halloween | ![Thanksgiving, animated](screenshots/motion-thanksgiving.gif)<br>Thanksgiving | ![Birthday, animated](screenshots/motion-birthday.gif)<br>Birthday |
-
-All motion uses `transform` and `opacity` only, pauses while an app is in front, and stops with Background motion off.
-
-**Full and Simple layouts:**
+Each preview is about 24 seconds of the real screen at real speed. All motion uses `transform` and `opacity` only, pauses while an app is in front, and stops with Background motion off.
 
 | Holiday | Full layout | Simple layout |
 |---|---|---|
-| **Christmas**<br>Dec 1 – 26 | ![Christmas, Full layout](screenshots/christmas-full.jpg) | ![Christmas, Simple layout](screenshots/christmas-simple.jpg) |
-| **New Year**<br>Dec 27 – Jan 2 | ![New Year, Full layout](screenshots/newyear-full.jpg) | ![New Year, Simple layout](screenshots/newyear-simple.jpg) |
-| **Valentine’s Day**<br>Feb 7 – 14 | ![Valentine’s Day, Full layout](screenshots/valentine-full.jpg) | ![Valentine’s Day, Simple layout](screenshots/valentine-simple.jpg) |
-| **St. Patrick’s Day**<br>Mar 14 – 17 | ![St. Patrick’s Day, Full layout](screenshots/stpatricks-full.jpg) | ![St. Patrick’s Day, Simple layout](screenshots/stpatricks-simple.jpg) |
-| **Easter**<br>the week up to Easter Sunday | ![Easter, Full layout](screenshots/easter-full.jpg) | ![Easter, Simple layout](screenshots/easter-simple.jpg) |
-| **Independence Day**<br>Jun 28 – Jul 4 | ![Independence Day, Full layout](screenshots/july4-full.jpg) | ![Independence Day, Simple layout](screenshots/july4-simple.jpg) |
-| **Halloween**<br>Oct 1 – 31 | ![Halloween, Full layout](screenshots/halloween-full.jpg) | ![Halloween, Simple layout](screenshots/halloween-simple.jpg) |
-| **Thanksgiving**<br>the week up to the 4th Thursday of November | ![Thanksgiving, Full layout](screenshots/thanksgiving-full.jpg) | ![Thanksgiving, Simple layout](screenshots/thanksgiving-simple.jpg) |
+| **Christmas**<br>Dec 1 – 26 | ![Christmas, Full layout](screenshots/christmas-full.gif) | ![Christmas, Simple layout](screenshots/christmas-simple.gif) |
+| **New Year**<br>Dec 27 – Jan 2 | ![New Year, Full layout](screenshots/newyear-full.gif) | ![New Year, Simple layout](screenshots/newyear-simple.gif) |
+| **Valentine’s Day**<br>Feb 7 – 14 | ![Valentine’s Day, Full layout](screenshots/valentine-full.gif) | ![Valentine’s Day, Simple layout](screenshots/valentine-simple.gif) |
+| **St. Patrick’s Day**<br>Mar 14 – 17 | ![St. Patrick’s Day, Full layout](screenshots/stpatricks-full.gif) | ![St. Patrick’s Day, Simple layout](screenshots/stpatricks-simple.gif) |
+| **Easter**<br>the week up to Easter Sunday | ![Easter, Full layout](screenshots/easter-full.gif) | ![Easter, Simple layout](screenshots/easter-simple.gif) |
+| **Independence Day**<br>Jun 28 – Jul 4 | ![Independence Day, Full layout](screenshots/july4-full.gif) | ![Independence Day, Simple layout](screenshots/july4-simple.gif) |
+| **Halloween**<br>Oct 1 – 31 | ![Halloween, Full layout](screenshots/halloween-full.gif) | ![Halloween, Simple layout](screenshots/halloween-simple.gif) |
+| **Thanksgiving**<br>the week up to the 4th Thursday of November | ![Thanksgiving, Full layout](screenshots/thanksgiving-full.gif) | ![Thanksgiving, Simple layout](screenshots/thanksgiving-simple.gif) |
 
 ### Birthdays
 
@@ -100,7 +90,7 @@ On a saved birthday, Home switches to the birthday theme for the day ("Happy bir
 
 | Full layout | Simple layout |
 |---|---|
-| ![Birthday theme, Full layout](screenshots/birthday-full.jpg) | ![Birthday theme, Simple layout](screenshots/birthday-simple.jpg) |
+| ![Birthday theme, Full layout](screenshots/birthday-full.gif) | ![Birthday theme, Simple layout](screenshots/birthday-simple.gif) |
 
 Birthdays are managed in **Settings → Birthdays**: a saved list with Edit and Remove, and a form for the name (on-screen keyboard), month and day, *theme all day* or *greeting only*, and the countdown. **‹ Back to Settings** (top right) or the remote's Back returns to Settings, and saves a birthday you've started.
 
