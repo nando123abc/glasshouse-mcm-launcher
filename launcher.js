@@ -2216,7 +2216,7 @@
       }
     }
     for (i = 0; i < nodes.length; i += 1) {
-      nodes[i].innerHTML = id ? OCCASIONS.markup(id, 'scene') : '';
+      nodes[i].innerHTML = id ? OCCASIONS.markup(id, 'wide') : '';   /* the hero card's wide artwork */
     }
   }
 
@@ -2432,7 +2432,7 @@
       '<i class="star-dot s1 night-only"></i><i class="star-dot s2 night-only"></i><i class="star-dot s3 night-only"></i>' +
       '<div class="art-tree holiday-only">' + holidayMarkup('artTree') + '</div>' +
       '<div class="art-snow holiday-only">' + holidayMarkup('artSnow') + '</div>' +
-      '<div class="occ-art occ-only">' + occasionMarkup('scene') + '</div></div>';
+      '<div class="occ-art occ-only">' + occasionMarkup('wide') + '</div></div>';
   }
 
   function heroInner(app) {

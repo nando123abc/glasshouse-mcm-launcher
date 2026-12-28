@@ -140,7 +140,8 @@
   }
 
   window.mcmOccasionArt = function (id, data) {
-    art[id] = { scene: toRem(data.scene), deco: toRem(data.deco), particles: toRem(data.particles) };
+    // wide: the Full Home hero card's artwork (640×330); scene: the Simple view's (640×600)
+    art[id] = { scene: toRem(data.scene), wide: toRem(data.wide || data.scene), deco: toRem(data.deco), particles: toRem(data.particles) };
     if (wanted === id && onReady) onReady(id);
   };
 

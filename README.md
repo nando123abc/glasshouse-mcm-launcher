@@ -71,6 +71,18 @@ A big clock and date (and weather when a location is set), with a large drifting
 
 Each holiday brings its own palette, a scene in place of the sun or moon, a decoration across the top, falling or floating particles, a greeting and a countdown chip. The layout moves down a little to make room for the decoration.
 
+**In motion** (Full layout hero, real speed):
+
+| | | |
+|---|---|---|
+| ![Christmas, animated](screenshots/motion-christmas.gif)<br>Christmas | ![New Year, animated](screenshots/motion-newyear.gif)<br>New Year | ![Valentine’s Day, animated](screenshots/motion-valentine.gif)<br>Valentine’s Day |
+| ![St. Patrick’s Day, animated](screenshots/motion-stpatricks.gif)<br>St. Patrick’s Day | ![Easter, animated](screenshots/motion-easter.gif)<br>Easter | ![Independence Day, animated](screenshots/motion-july4.gif)<br>Independence Day |
+| ![Halloween, animated](screenshots/motion-halloween.gif)<br>Halloween | ![Thanksgiving, animated](screenshots/motion-thanksgiving.gif)<br>Thanksgiving | ![Birthday, animated](screenshots/motion-birthday.gif)<br>Birthday |
+
+All motion uses `transform` and `opacity` only, pauses while an app is in front, and stops with Background motion off.
+
+**Full and Simple layouts:**
+
 | Holiday | Full layout | Simple layout |
 |---|---|---|
 | **Christmas**<br>Dec 1 – 26 | ![Christmas, Full layout](screenshots/christmas-full.jpg) | ![Christmas, Simple layout](screenshots/christmas-simple.jpg) |
@@ -109,6 +121,10 @@ Under **More settings** there are the Home rows, pinned device, Simple layout or
 ## Install on the TV
 
 You need an LG webOS TV with [Glasshouse](https://github.com/rorygallagher2024/glasshouse) installed, on a release with the documented launcher API (version 2 storage).
+
+**Quickest:** download `glasshouse-mcm-launcher.zip` from the [latest release](https://github.com/nando123abc/glasshouse-mcm-launcher/releases/latest), then follow step 3.
+
+**Or build it yourself:**
 
 1. Download or clone this repository.
 2. Zip the launcher so `index.html` is at the root of the archive:
