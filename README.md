@@ -65,23 +65,24 @@ A big clock and date (and weather when a location is set), with a large drifting
 
 Each holiday brings its own palette, a scene in place of the sun or moon, a decoration across the top, falling or floating particles, a greeting and a countdown chip. The layout moves down a little to make room for the decoration.
 
-| Christmas (Full) | Christmas (Simple) |
-|---|---|
-| ![Christmas, Full layout](screenshots/christmas.jpg) | ![Christmas, Simple layout](screenshots/christmas-simple.jpg) |
-| **New Year** (Dec 27 – Jan 2) | **Valentine's Day** (Feb 7 – 14) |
-| ![New Year](screenshots/newyear-simple.jpg) | ![Valentine's Day](screenshots/valentine.jpg) |
-| **St. Patrick's Day** (Mar 14 – 17) | **Easter** (the week up to Easter Sunday) |
-| ![St. Patrick's Day](screenshots/stpatricks-simple.jpg) | ![Easter](screenshots/easter.jpg) |
-| **Independence Day** (Jun 28 – Jul 4) | **Halloween** (Oct 1 – 31) |
-| ![Independence Day](screenshots/july4-simple.jpg) | ![Halloween](screenshots/halloween.jpg) |
-| **Thanksgiving** (the week up to the 4th Thursday of November) | |
-| ![Thanksgiving](screenshots/thanksgiving-simple.jpg) | |
+| Holiday | Full layout | Simple layout |
+|---|---|---|
+| **Christmas**<br>Dec 1 – 26 | ![Christmas, Full layout](screenshots/christmas-full.jpg) | ![Christmas, Simple layout](screenshots/christmas-simple.jpg) |
+| **New Year**<br>Dec 27 – Jan 2 | ![New Year, Full layout](screenshots/newyear-full.jpg) | ![New Year, Simple layout](screenshots/newyear-simple.jpg) |
+| **Valentine’s Day**<br>Feb 7 – 14 | ![Valentine’s Day, Full layout](screenshots/valentine-full.jpg) | ![Valentine’s Day, Simple layout](screenshots/valentine-simple.jpg) |
+| **St. Patrick’s Day**<br>Mar 14 – 17 | ![St. Patrick’s Day, Full layout](screenshots/stpatricks-full.jpg) | ![St. Patrick’s Day, Simple layout](screenshots/stpatricks-simple.jpg) |
+| **Easter**<br>the week up to Easter Sunday | ![Easter, Full layout](screenshots/easter-full.jpg) | ![Easter, Simple layout](screenshots/easter-simple.jpg) |
+| **Independence Day**<br>Jun 28 – Jul 4 | ![Independence Day, Full layout](screenshots/july4-full.jpg) | ![Independence Day, Simple layout](screenshots/july4-simple.jpg) |
+| **Halloween**<br>Oct 1 – 31 | ![Halloween, Full layout](screenshots/halloween-full.jpg) | ![Halloween, Simple layout](screenshots/halloween-simple.jpg) |
+| **Thanksgiving**<br>the week up to the 4th Thursday of November | ![Thanksgiving, Full layout](screenshots/thanksgiving-full.jpg) | ![Thanksgiving, Simple layout](screenshots/thanksgiving-simple.jpg) |
 
 ### Birthdays
 
 On a saved birthday, Home switches to the birthday theme for the day ("Happy birthday, Alex!"), or just changes the greeting if you prefer. A countdown chip can appear from 3 days before.
 
-![Birthday theme](screenshots/birthday.jpg)
+| Full layout | Simple layout |
+|---|---|
+| ![Birthday theme, Full layout](screenshots/birthday-full.jpg) | ![Birthday theme, Simple layout](screenshots/birthday-simple.jpg) |
 
 Birthdays are managed in **Settings → Birthdays**: a saved list with Edit and Remove, and a form for the name (on-screen keyboard), month and day, *theme all day* or *greeting only*, and the countdown.
 
